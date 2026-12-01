@@ -118,6 +118,34 @@ function Point({
   );
 }
 
+const COMPARE_COLS = ["Auto zooms", "Viewer analytics", "Your domain", "Per month"];
+
+/** Checked against each vendor's pricing page; keep COMPARE_NOTE's date current. */
+const COMPARE: { name: string; us?: boolean; cells: (boolean | string)[] }[] = [
+  { name: "Screen Studio", cells: [true, "Basic", "screen.studio links", "$9–29"] },
+  { name: "Loom Business", cells: [false, true, false, "$18 per creator"] },
+  { name: "Cap Pro", cells: [true, true, true, "$12 per creator"] },
+  { name: "Spool", us: true, cells: [true, true, true, "$0"] },
+];
+
+const COMPARE_NOTE = "Prices from each app's pricing page, December 2026. Spool's share site runs on your own hosting.";
+
+function Tick() {
+  return (
+    <svg className="lp-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Yes">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+function Dash() {
+  return (
+    <span className="lp-dash" role="img" aria-label="No">
+      –
+    </span>
+  );
+}
+
 export default async function Home() {
   const [owner, brand] = await Promise.all([isOwnerPage(), getBrand()]);
   // A white-labelled site shows its own front door, or sends visitors to the brand's site, instead of the Spool landing page.
@@ -134,12 +162,11 @@ export default async function Home() {
 
       <main>
         <section className="lp-hero">
-          <p className="lp-eyebrow">Screen recorder for Mac</p>
-          <h1>Screen recordings that look edited.</h1>
+          <p className="lp-eyebrow">Free screen recorder for Mac</p>
+          <h1>Studio polish. A link that shows who watched. Free.</h1>
           <p className="lp-lede">
-            Record your screen, camera and voice. Spool adds the zooms, the
-            background and the polish, then gives you a link that shows who
-            watched.
+            Spool zooms on your clicks, cleans up your words and hosts the link
+            on your own domain. No seats, no watermark.
           </p>
           <div className="lp-cta">
             <DownloadButton />
@@ -164,6 +191,42 @@ export default async function Home() {
           <p className="lp-stage-note">
             Rendered by Spool. The zooms follow each click on their own.
           </p>
+        </section>
+
+        <section className="lp-section" id="compare">
+          <p className="lp-eyebrow">Compare</p>
+          <h2>One app instead of two subscriptions.</h2>
+          <p className="lp-sub">
+            Most teams pay for a polished recorder and a separate sharing tool.
+            Spool does both.
+          </p>
+          <div className="lp-compare-wrap">
+            <table className="lp-compare">
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <span className="sr-only">App</span>
+                  </th>
+                  {COMPARE_COLS.map((c) => (
+                    <th key={c} scope="col">
+                      {c}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARE.map((row) => (
+                  <tr key={row.name} className={row.us ? "lp-compare-us" : undefined}>
+                    <th scope="row">{row.name}</th>
+                    {row.cells.map((c, i) => (
+                      <td key={i}>{c === true ? <Tick /> : c === false ? <Dash /> : c}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="lp-fine lp-compare-note">{COMPARE_NOTE}</p>
         </section>
 
         <section className="lp-section" id="tour">
@@ -308,11 +371,10 @@ export default async function Home() {
 
         <section className="lp-section" id="yours">
           <p className="lp-eyebrow">Free and yours</p>
-          <h2>Your site, your brand, no subscription.</h2>
+          <h2>Send a link that&apos;s yours.</h2>
           <p className="lp-sub">
-            Spool is free and open source. Host the share site yourself and
-            your links carry your domain, your logo and your colours, so
-            viewers see your company, not ours. Make a video public and its
+            Host the share site yourself and every link carries your domain,
+            your logo and your colours. Viewers see your company, not ours. Make a video public and its
             transcript helps people find it in search, or embed it on your
             own pages.
           </p>

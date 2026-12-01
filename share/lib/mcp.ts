@@ -126,7 +126,7 @@ const TOOLS = [
         .optional()
         .describe("Most videos to return. Default 50."),
     }),
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async run({ search, folder, limit }, { base }) {
       const words = (search ?? "").toLowerCase().split(/\s+/).filter(Boolean);
       const all = await listVideosWithStats();
@@ -169,7 +169,7 @@ const TOOLS = [
       video_id: z.string().optional().describe("Only search this video."),
       limit: z.number().int().min(1).max(50).optional().describe("Most passages to return. Default 10."),
     }),
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async run({ query, video_id, limit }, { base }) {
       const videos = await listReadyVideos();
       const hits = searchVideos(videos, query, { base, videoId: video_id, limit: limit ?? 10 });
@@ -190,7 +190,7 @@ const TOOLS = [
         .optional()
         .describe("Include the transcript, grouped by chapter. Default false."),
     }),
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async run({ id, include_transcript }, { base }) {
       const { video, stats } = await mustGet(id);
       const [retention, viewers, comments] = await Promise.all([
@@ -359,7 +359,7 @@ const TOOLS = [
     description:
       "HTML to put a video on another website. 'full' adds the transcript and search data to that page so it gets the search credit; 'iframe' is the player alone. Fails for links that are off, expired, or have a password or email gate.",
     input: z.object({ id: videoId }),
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async run({ id }, { base }) {
       if (!isVideoId(id)) throw new ToolError("No video with that id.");
       const video = await getVideo(id);
@@ -383,7 +383,7 @@ const TOOLS = [
     description:
       "The logo, name, colours, font and home page viewers see on share pages. Empty strings mean Spool's default.",
     input: z.object({}),
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async run() {
       const b = await getBrand();
       return { ...b, logo: b.logo ? `(set, ${b.logo.length} characters)` : "" };
@@ -466,7 +466,7 @@ const TOOLS = [
         .optional()
         .describe("How many days back. Default 7."),
     }),
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async run({ days }, { base }) {
       const n = days ?? 7;
       const views = await query<{
@@ -530,7 +530,7 @@ const TOOLS = [
     description:
       "The owner's tags (their codebook for transcripts): name, description, colour, whether it shows on public pages, and how many moments use it. Read this before tagging so you use existing tags and their meanings.",
     input: z.object({}),
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async run() {
       const tags = await listTags();
       return {
@@ -649,7 +649,7 @@ const TOOLS = [
       status: z.enum(["suggested", "accepted"]).optional().describe("Leave out for both."),
       limit: z.number().int().min(1).max(500).optional().describe("Default 100."),
     }),
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async run({ tag, video_id, status, limit }, { base }) {
       let tagId: string | undefined;
       if (tag) {

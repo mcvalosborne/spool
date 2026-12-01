@@ -2917,3 +2917,69 @@ table.data .right {
 .ai-estimate b {
   color: var(--accent);
 }
+
+/* Landing: comparison table */
+.lp-compare-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.lp-compare {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 15px;
+  text-align: center;
+}
+
+.lp-compare th,
+.lp-compare td {
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.lp-compare thead th {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.lp-compare tbody th {
+  text-align: left;
+  font-weight: 500;
+}
+
+.lp-compare tbody tr:last-child th,
+.lp-compare tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.lp-compare td {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-compare-us {
+  background: rgba(255, 106, 61, 0.08);
+}
+
+.lp-compare-us th,
+.lp-compare-us td {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.lp-tick {
+  vertical-align: middle;
+  color: var(--accent);
+}
+
+.lp-dash {
+  color: #5d6168;
+}
+
+.lp-compare-note {
+  margin-top: 14px;
+}
