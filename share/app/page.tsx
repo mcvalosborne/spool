@@ -122,7 +122,7 @@ const COMPARE_COLS = ["Auto zooms", "Viewer analytics", "Your domain", "Per mont
 
 /** Checked against each vendor's pricing page; keep COMPARE_NOTE's date current. */
 const COMPARE: { name: string; us?: boolean; cells: (boolean | string)[] }[] = [
-  { name: "Screen Studio", cells: [true, "Basic", "screen.studio links", "$9–29"] },
+  { name: "Screen Studio", cells: [true, "Basic", "screen.studio links", "$29"] },
   { name: "Loom Business", cells: [false, true, false, "$18 per creator"] },
   { name: "Cap Pro", cells: [true, true, true, "$12 per creator"] },
   { name: "Spool", us: true, cells: [true, true, true, "$0"] },
@@ -162,11 +162,11 @@ export default async function Home() {
 
       <main>
         <section className="lp-hero">
-          <p className="lp-eyebrow">Free screen recorder for Mac</p>
-          <h1>Studio polish. A link that shows who watched. Free.</h1>
+          <p className="lp-eyebrow">For Mac</p>
+          <h1>Polished screen recordings. Free.</h1>
           <p className="lp-lede">
-            Spool zooms on your clicks, cleans up your words and hosts the link
-            on your own domain. No seats, no watermark.
+            Zooms follow your clicks. Share from your own domain and see who
+            watched, and where they stopped.
           </p>
           <div className="lp-cta">
             <DownloadButton />
