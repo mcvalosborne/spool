@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Spool share page</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"
+        />
+        <style>
+          body {
+            margin: 0;
+          }
+          a {
+            color: #ff8a5c;
+          }
+          a:hover {
+            color: #ffb08f;
+          }
+          button,
+          textarea,
+          input {
+            font-family: inherit;
+          }
+          button {
+            cursor: pointer;
+          }
+        </style>
+      </helmet>
+      <div
+        style="
+          min-height: 980px;
+          box-sizing: border-box;
+          background: #0e0f11;
+          color: #ecedee;
+          font-family: Inter, system-ui, sans-serif;
+          font-size: 14px;
+        "
+      >
+        <header
+          style="
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 14px 24px;
+            border-bottom: 1px solid #26282d;
+          "
+        >
+          <div
+            style="
+              font-family: &quot;Space Grotesk&quot;, Inter, sans-serif;
+              font-weight: 600;
+              font-size: 15px;
+            "
+          >
+            [YOUR NAME]
+          </div>
+          <div style="color: #a4a7ad; font-size: 13px">
+            shared a recording with you
+          </div>
+          <div style="flex: 1"></div>
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 6px;
+              color: #a4a7ad;
+              font-size: 12px;
+            "
+          >
+            <svg
+              aria-hidden="true"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="5" y="11" width="14" height="9" rx="2"></rect>
+              <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+            </svg>
+            Private link · expires in 14 days
+          </div>
+        </header>
+
+        <main
+          style="
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            align-items: flex-start;
+          "
+        >
+          <div
+            style="
+              flex: 999 1 560px;
+              min-width: 0;
+              display: flex;
+              flex-direction: column;
+              gap: 14px;
+            "
+          >
+            <div
+              style="
+                position: relative;
+                aspect-ratio: 16 / 9;
+                border-radius: 12px;
+                overflow: hidden;
+                background: linear-gradient(
+                  135deg,
+                  #3b2bd9 0%,
+                  #8a3ffc 45%,
+                  #ff6a9a 100%
+                );
+              "
+            >
+              <div
+                style="
+                  position: absolute;
+                  left: 8%;
+                  top: 9%;
+                  right: 8%;
+                  bottom: 9%;
+                  border-radius: 12px;
+                  background: #ffffff;
+                  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.38);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 3%;
+                  bottom: 5%;
+                  width: 15%;
+                  aspect-ratio: 1 / 1;
+                  border-radius: 50%;
+                  background: #2a2d34;
+                  border: 3px solid rgba(255, 255, 255, 0.92);
+                "
+              ></div>
+              <button
+                aria-label="Play video"
+                style="
+                  position: absolute;
+                  left: 50%;
+                  top: 50%;
+                  transform: translate(-50%, -50%);
+                  width: 72px;
+                  height: 72px;
+                  border-radius: 50%;
+                  border: none;
+                  background: rgba(14, 15, 17, 0.82);
+                  color: #ecedee;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+              >
+                <svg
+                  aria-hidden="true"
+                  width="26"
+                  height="26"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M8 5l12 7-12 7z"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <div
+                style="
+                  position: relative;
+                  height: 6px;
+                  border-radius: 3px;
+                  background: #26282d;
+                "
+              >
+                <div
+                  style="
+                    width: 36%;
+                    height: 100%;
+                    border-radius: 3px;
+                    background: #ff6a3d;
+                  "
+                ></div>
+              </div>
+              <div style="position: relative; height: 22px">
+                <button
+                  aria-label="Comment at 0:21"
+                  style="
+                    position: absolute;
+                    left: 16%;
+                    top: 0;
+                    width: 22px;
+                    height: 22px;
+                    border-radius: 50%;
+                    border: 2px solid #0e0f11;
+                    background: #4c63f0;
+                    color: #ffffff;
+                    font-size: 10px;
+                    font-weight: 600;
+                    padding: 0;
+                  "
+                >
+                  P
+                </button>
+                <button
+                  aria-label="Comment at 0:58"
+                  style="
+                    position: absolute;
+                    left: 43%;
+                    top: 0;
+                    width: 22px;
+                    height: 22px;
+                    border-radius: 50%;
+                    border: 2px solid #0e0f11;
+                    background: #3dbe8b;
+                    color: #06231a;
+                    font-size: 10px;
+                    font-weight: 600;
+                    padding: 0;
+                  "
+                >
+                  A
+                </button>
+                <button
+                  aria-label="Comment at 1:40"
+                  style="
+                    position: absolute;
+                    left: 74%;
+                    top: 0;
+                    width: 22px;
+                    height: 22px;
+                    border-radius: 50%;
+                    border: 2px solid #0e0f11;
+                    background: #4c63f0;
+                    color: #ffffff;
+                    font-size: 10px;
+                    font-weight: 600;
+                    padding: 0;
+                  "
+                >
+                  P
+                </button>
+              </div>
+            </div>
+
+            <div
+              style="
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                flex-wrap: wrap;
+              "
+            >
+              <div style="flex: 1 1 280px; min-width: 0">
+                <h1
+                  style="
+                    margin: 0;
+                    font-family: &quot;Space Grotesk&quot;, Inter, sans-serif;
+                    font-weight: 600;
+                    font-size: 24px;
+                    line-height: 1.25;
+                  "
+                >
+                  Onboarding walkthrough
+                </h1>
+                <div style="color: #a4a7ad; font-size: 13px; margin-top: 6px">
+                  2 min 14 s · recorded 18 Nov
+                </div>
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                <button
+                  style="
+                    height: 44px;
+                    padding: 0 12px;
+                    border-radius: 8px;
+                    border: 1px solid #34373d;
+                    background: #17181b;
+                    color: #ecedee;
+                    font-size: 13px;
+                  "
+                >
+                  1×
+                </button>
+                <button
+                  style="
+                    height: 44px;
+                    padding: 0 12px;
+                    border-radius: 8px;
+                    border: 1px solid #34373d;
+                    background: #17181b;
+                    color: #ecedee;
+                    font-size: 13px;
+                  "
+                >
+                  1.5×
+                </button>
+                <button
+                  style="
+                    height: 44px;
+                    padding: 0 12px;
+                    border-radius: 8px;
+                    border: 1px solid #34373d;
+                    background: #17181b;
+                    color: #ecedee;
+                    font-size: 13px;
+                  "
+                >
+                  2×
+                </button>
+                <button
+                  style="
+                    height: 44px;
+                    padding: 0 14px;
+                    border-radius: 8px;
+                    border: 1px solid #34373d;
+                    background: #17181b;
+                    color: #ecedee;
+                    font-size: 13px;
+                  "
+                >
+                  Download
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <aside
+            style="
+              flex: 1 1 320px;
+              min-width: 0;
+              border-radius: 12px;
+              border: 1px solid #26282d;
+              background: #17181b;
+              padding: 18px;
+              box-sizing: border-box;
+              display: flex;
+              flex-direction: column;
+              gap: 16px;
+            "
+          >
+            <div
+              style="
+                font-family: &quot;Space Grotesk&quot;, Inter, sans-serif;
+                font-weight: 600;
+                font-size: 15px;
+              "
+            >
+              Comments
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <div
+                style="
+                  display: flex;
+                  gap: 8px;
+                  align-items: baseline;
+                  flex-wrap: wrap;
+                "
+              >
+                <span style="font-weight: 600">[VIEWER NAME]</span
+                ><a href="#t21" style="font-size: 12px">at 0:21</a
+                ><span style="color: #a4a7ad; font-size: 12px">2 h ago</span>
+              </div>
+              <div style="color: #d6d8dc; line-height: 1.5">
+                [Their comment, pinned to the moment they were watching]
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <div
+                style="
+                  display: flex;
+                  gap: 8px;
+                  align-items: baseline;
+                  flex-wrap: wrap;
+                "
+              >
+                <span style="font-weight: 600">[VIEWER NAME]</span
+                ><a href="#t58" style="font-size: 12px">at 0:58</a
+                ><span style="color: #a4a7ad; font-size: 12px">1 h ago</span>
+              </div>
+              <div style="color: #d6d8dc; line-height: 1.5">
+                [Another comment]
+              </div>
+            </div>
+
+            <div
+              style="
+                border-top: 1px solid #26282d;
+                padding-top: 16px;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+              "
+            >
+              <label
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 6px;
+                  color: #a4a7ad;
+                  font-size: 12px;
+                "
+                >Your name
+                <input
+                  type="text"
+                  style="
+                    height: 44px;
+                    border-radius: 8px;
+                    border: 1px solid #34373d;
+                    background: #0e0f11;
+                    color: #ecedee;
+                    padding: 0 12px;
+                    font-size: 14px;
+                    box-sizing: border-box;
+                    width: 100%;
+                  "
+                />
+              </label>
+              <label
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 6px;
+                  color: #a4a7ad;
+                  font-size: 12px;
+                "
+                >Comment
+                <textarea
+                  rows="3"
+                  style="
+                    border-radius: 8px;
+                    border: 1px solid #34373d;
+                    background: #0e0f11;
+                    color: #ecedee;
+                    padding: 10px 12px;
+                    font-size: 14px;
+                    box-sizing: border-box;
+                    width: 100%;
+                    resize: vertical;
+                  "
+                ></textarea>
+              </label>
+              <label
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  min-height: 32px;
+                  color: #c9ccd1;
+                  font-size: 13px;
+                "
+                ><input
+                  type="checkbox"
+                  checked
+                  style="accent-color: #ff6a3d; width: 18px; height: 18px"
+                />
+                Pin to 0:48</label
+              >
+              <button
+                style="
+                  height: 44px;
+                  border-radius: 8px;
+                  border: none;
+                  background: #ff6a3d;
+                  color: #1a0b05;
+                  font-weight: 600;
+                  font-size: 14px;
+                "
+              >
+                Post comment
+              </button>
+            </div>
+          </aside>
+        </main>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"$preview":{"width":1280,"height":980}}'
+    >
+      class Component extends DCLogic {
+        renderVals() { return {}; }
+      }
+    </script>
+  </body>
+</html>

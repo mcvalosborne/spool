@@ -1,0 +1,9 @@
+.DS_Store
+mac/.build/
+mac/build/
+share/node_modules/
+share/.next/
+share/.data/
+share/.env*
+!share/.env.example
+share/tsconfig.tsbuildinfo

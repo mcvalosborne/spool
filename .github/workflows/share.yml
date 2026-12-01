@@ -1,0 +1,39 @@
+name: Share site
+
+on:
+  push:
+    branches: [main]
+    paths: ["share/**", ".github/workflows/share.yml"]
+  pull_request:
+    paths: ["share/**", ".github/workflows/share.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: share-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: share
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: share/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      # Report known-vulnerable production dependencies without failing the run;
+      # Dependabot opens the upgrade PRs.
+      - run: npm audit --omit=dev --audit-level=high || true

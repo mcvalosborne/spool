@@ -1,0 +1,37 @@
+name: Mac app
+
+# macOS runners use private-repo minutes at 10x the Linux rate, so this
+# only runs when the Mac code changes.
+on:
+  push:
+    branches: [main]
+    paths: ["mac/**", ".github/workflows/mac.yml"]
+  pull_request:
+    paths: ["mac/**", ".github/workflows/mac.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mac
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: mac/.build
+          key: spm-${{ runner.os }}-${{ hashFiles('mac/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-
+      - run: swift --version
+      - run: swift build -c release --product Spool
+      - run: swift build -c release --product spoolctl
+      - run: swift test

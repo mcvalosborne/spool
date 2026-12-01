@@ -1,0 +1,535 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { sendJson } from "@/lib/client";
+import { formatDuration } from "@/lib/format";
+
+export interface PreviewTag {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface PreviewSnippet {
+  id: string;
+  tagId: string;
+  startSec: number;
+  endSec: number;
+  quote: string;
+  note: string | null;
+  status: "suggested" | "accepted";
+  source: "human" | "ai";
+}
+
+interface Props {
+  id: string;
+  title: string;
+  width: number;
+  height: number;
+  durationSec: number;
+  hasPoster: boolean;
+  /** [start, end, text] */
+  captions: [number, number, string][];
+  /** [at, title] */
+  chapters: [number, string][];
+  tags: PreviewTag[];
+  snippets: PreviewSnippet[];
+  /** An AI key is saved in Settings, so "Suggest with AI" can run. */
+  aiReady: boolean;
+}
+
+/**
+ * The video and its transcript on the viewing-data page, so the owner can see what a recording is
+ * without opening the link, and tag moments in it. Never counted as a view.
+ */
+export function OwnerPreview({
+  id,
+  title,
+  width,
+  height,
+  durationSec,
+  hasPoster,
+  captions,
+  chapters,
+  tags,
+  snippets,
+  aiReady,
+}: Props) {
+  const router = useRouter();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+  const [src, setSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [active, setActive] = useState(-1);
+  // Transcript lines picked for tagging: the range from the first to the last.
+  const [pick, setPick] = useState<[number, number] | null>(null);
+  const [tagId, setTagId] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiMsg, setAiMsg] = useState<{ ok: boolean; text: string } | null>(
+    null,
+  );
+
+  async function suggest() {
+    setAiBusy(true);
+    setAiMsg({
+      ok: true,
+      text: "Reading the transcript. This can take a minute.",
+    });
+    const res = await sendJson<{ added: number }>(
+      "POST",
+      `/api/owner/videos/${id}/ai-tag`,
+      {},
+    );
+    setAiBusy(false);
+    if (!res.ok) return setAiMsg({ ok: false, text: res.message });
+    setAiMsg({
+      ok: true,
+      text: res.data.added
+        ? `${res.data.added} suggested ${res.data.added === 1 ? "moment" : "moments"} to review below.`
+        : "Nothing new matched your tags.",
+    });
+    router.refresh();
+  }
+
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/v/${id}/source`, {
+      credentials: "same-origin",
+      cache: "no-store",
+    })
+      .then(async (res) => {
+        const data = (await res.json()) as { url?: string };
+        if (!live) return;
+        if (res.ok && data.url) setSrc(data.url);
+        else setFailed(true);
+      })
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [id]);
+
+  function onTime() {
+    const t = videoRef.current?.currentTime ?? 0;
+    let index = -1;
+    for (let i = 0; i < captions.length; i++) {
+      if (captions[i]![0] <= t + 0.05) index = i;
+      else break;
+    }
+    setActive((prev) => (prev === index ? prev : index));
+  }
+
+  useEffect(() => {
+    // keep the spoken line in view without moving the page itself
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (list && row)
+      list.scrollTo({
+        top: row.offsetTop - list.clientHeight / 2 + row.clientHeight / 2,
+        behavior: "smooth",
+      });
+  }, [active]);
+
+  function seek(to: number) {
+    const v = videoRef.current;
+    if (!v) return;
+    v.currentTime = to;
+    void v.play().catch(() => {});
+  }
+
+  const tagById = new Map(tags.map((t) => [t.id, t]));
+  const duration = Math.max(durationSec, 0.1);
+  const accepted = snippets.filter((s) => s.status === "accepted");
+
+  /** Colour of the first accepted tag covering a caption line, for the transcript tint. */
+  function lineTag(start: number, end: number): PreviewTag | undefined {
+    const s = accepted.find(
+      (x) => x.startSec < end - 0.05 && x.endSec > start + 0.05,
+    );
+    return s ? tagById.get(s.tagId) : undefined;
+  }
+
+  function togglePick(i: number, extend: boolean) {
+    setError(null);
+    setPick((cur) => {
+      if (!cur) return [i, i];
+      if (extend || i === cur[1] + 1 || i === cur[0] - 1)
+        return [Math.min(cur[0], i), Math.max(cur[1], i)];
+      if (cur[0] === i && cur[1] === i) return null;
+      return [i, i];
+    });
+  }
+
+  async function act(
+    method: "POST" | "PATCH" | "DELETE",
+    url: string,
+    body?: unknown,
+  ) {
+    setBusy(true);
+    setError(null);
+    const res = await sendJson(method, url, body);
+    setBusy(false);
+    if (!res.ok) {
+      setError(res.message);
+      return false;
+    }
+    router.refresh();
+    return true;
+  }
+
+  async function tagPicked() {
+    if (!pick || !tagId) return;
+    const startSec = captions[pick[0]]![0];
+    const endSec = captions[pick[1]]![1];
+    const ok = await act("POST", `/api/owner/videos/${id}/snippets`, {
+      snippets: [{ tagId, startSec, endSec }],
+    });
+    if (ok) setPick(null);
+  }
+
+  const portrait = height > width;
+  const sorted = [...snippets].sort((a, b) => a.startSec - b.startSec);
+  const toReview = snippets.filter((s) => s.status === "suggested").length;
+
+  return (
+    <>
+      <div className="preview preview-split">
+        <div className="preview-video panel">
+          <div
+            className="stage-inner"
+            style={{
+              aspectRatio: `${width} / ${height}`,
+              maxWidth: portrait
+                ? `calc(60vh * ${width} / ${height})`
+                : undefined,
+            }}
+          >
+            {src ? (
+              <video
+                ref={videoRef}
+                src={src}
+                poster={hasPoster ? `/api/v/${id}/poster` : undefined}
+                controls
+                playsInline
+                preload="metadata"
+                aria-label={title}
+                onTimeUpdate={onTime}
+              />
+            ) : (
+              <div className="stage-msg" role="status">
+                <p>
+                  {failed ? "The video could not be loaded." : "Loading video"}
+                </p>
+              </div>
+            )}
+          </div>
+          {snippets.length > 0 && (
+            <div
+              className="tag-strip"
+              role="group"
+              aria-label="Tagged moments on the timeline"
+            >
+              {sorted.map((s) => {
+                const t = tagById.get(s.tagId);
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className={
+                      s.status === "suggested" ? "seg seg-suggested" : "seg"
+                    }
+                    style={{
+                      left: `${(s.startSec / duration) * 100}%`,
+                      width: `${Math.max(0.8, ((s.endSec - s.startSec) / duration) * 100)}%`,
+                      ["--tag" as string]: t?.color ?? "#8b8f98",
+                    }}
+                    title={`${t?.name ?? "Tag"} · ${formatDuration(s.startSec)}${s.quote ? ` · ${s.quote.slice(0, 80)}` : ""}`}
+                    aria-label={`${t?.name ?? "Tag"} at ${formatDuration(s.startSec)}`}
+                    onClick={() => seek(s.startSec)}
+                  />
+                );
+              })}
+            </div>
+          )}
+          {chapters.length > 1 && (
+            <div
+              className="preview-chapters"
+              role="group"
+              aria-label="Chapters"
+            >
+              {chapters.map(([at, name], i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => seek(at)}
+                >
+                  <span className="num muted">{formatDuration(at)}</span> {name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        {
+          <div className="panel preview-transcript">
+            <div className="transcript-head">
+              <h3>Transcript</h3>
+              {tags.length > 0 &&
+                captions.length > 0 &&
+                (aiReady ? (
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    disabled={aiBusy}
+                    onClick={() => void suggest()}
+                  >
+                    {aiBusy ? "Tagging…" : "Suggest with AI"}
+                  </button>
+                ) : (
+                  <Link href="/dashboard/settings#ai" className="small muted">
+                    Tag with AI
+                  </Link>
+                ))}
+            </div>
+            {captions.length === 0 ? (
+              <div className="transcript-empty">
+                <p>No transcript yet.</p>
+                <p className="small muted">
+                  Spool on your Mac makes one when the recording opens (Settings
+                  → Transcripts and tags). Then press{" "}
+                  <b>Update the shared link</b> in the editor to send it here. A
+                  transcript adds search, tags and topics to this page.
+                </p>
+              </div>
+            ) : (
+              <ol ref={listRef}>
+                {captions.map(([start, end, text], i) => {
+                  const t = lineTag(start, end);
+                  const picked = !!pick && i >= pick[0] && i <= pick[1];
+                  return (
+                    <li
+                      key={i}
+                      className={picked ? "picked" : undefined}
+                      style={
+                        t
+                          ? {
+                              ["--tag" as string]: t.color,
+                              boxShadow: `inset 3px 0 0 ${t.color}`,
+                            }
+                          : undefined
+                      }
+                    >
+                      <button
+                        type="button"
+                        aria-current={i === active ? "true" : undefined}
+                        onClick={() => seek(start)}
+                      >
+                        <span className="num">{formatDuration(start)}</span>
+                        <span>{text}</span>
+                      </button>
+                      {tags.length > 0 && (
+                        <button
+                          type="button"
+                          className="line-pick"
+                          aria-pressed={picked}
+                          aria-label={
+                            picked ? "Unselect line" : "Select line to tag"
+                          }
+                          title="Select to tag (shift-click to select a range)"
+                          onClick={(e) => togglePick(i, e.shiftKey)}
+                        >
+                          {picked ? "✓" : "+"}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+            {pick && (
+              <div className="pick-bar">
+                <span className="small num">
+                  {pick[1] - pick[0] + 1}{" "}
+                  {pick[1] === pick[0] ? "line" : "lines"} ·{" "}
+                  {formatDuration(captions[pick[0]]![0])}
+                </span>
+                <select
+                  className="input"
+                  value={tagId}
+                  onChange={(e) => setTagId(e.target.value)}
+                  aria-label="Tag"
+                >
+                  <option value="">Choose a tag</option>
+                  {tags.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  disabled={!tagId || busy}
+                  onClick={() => void tagPicked()}
+                >
+                  Tag
+                </button>
+                <button
+                  type="button"
+                  className="link-btn small"
+                  onClick={() => setPick(null)}
+                >
+                  Clear
+                </button>
+              </div>
+            )}
+            {aiMsg && (
+              <p
+                className={
+                  aiMsg.ok ? "small muted ai-status" : "alert small ai-status"
+                }
+                role="status"
+              >
+                {aiMsg.text}
+              </p>
+            )}
+            {tags.length === 0 && (
+              <p className="small muted transcript-hint">
+                <Link href="/dashboard/tags">Add tags</Link> to mark moments in
+                this transcript.
+              </p>
+            )}
+          </div>
+        }
+      </div>
+
+      {(snippets.length > 0 || error) && (
+        <section className="section" id="tags" aria-labelledby="tags-h">
+          <div className="section-head">
+            <h2 id="tags-h">Tagged moments</h2>
+            {toReview > 0 && (
+              <div className="row">
+                <span className="badge badge-suggested">
+                  {toReview} to review
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  disabled={busy}
+                  onClick={() =>
+                    void act(
+                      "POST",
+                      `/api/owner/videos/${id}/snippets/accept`,
+                      {},
+                    )
+                  }
+                >
+                  Accept all
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="topic-summary" aria-label="Topics in this video">
+            {[...new Set(sorted.map((x) => x.tagId))].map((tid) => {
+              const t = tagById.get(tid);
+              const mine = sorted.filter((x) => x.tagId === tid);
+              const ok = mine.filter((x) => x.status === "accepted");
+              return (
+                <button
+                  key={tid}
+                  type="button"
+                  className="topic-chip"
+                  style={{ ["--tag" as string]: t?.color ?? "#8b8f98" }}
+                  onClick={() => seek((ok[0] ?? mine[0])!.startSec)}
+                  title={`Jump to the first ${t?.name ?? "tag"} moment`}
+                >
+                  {t?.name ?? "Tag"}
+                  <span className="num">{ok.length}</span>
+                  {mine.length > ok.length && (
+                    <span className="topic-pending">
+                      +{mine.length - ok.length}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {error && (
+            <p className="alert small" role="alert">
+              {error}
+            </p>
+          )}
+          <ul className="panel moment-list">
+            {sorted.map((s) => {
+              const t = tagById.get(s.tagId);
+              return (
+                <li
+                  key={s.id}
+                  className={
+                    s.status === "suggested" ? "is-suggested" : undefined
+                  }
+                >
+                  <button
+                    type="button"
+                    className="num moment-time link-btn"
+                    onClick={() => seek(s.startSec)}
+                  >
+                    {formatDuration(s.startSec)}
+                  </button>
+                  <div>
+                    <p className="moment-quote">
+                      &ldquo;{s.quote || "…"}&rdquo;
+                    </p>
+                    <p className="small muted">
+                      <span
+                        className="tag-chip"
+                        style={{ ["--tag" as string]: t?.color ?? "#8b8f98" }}
+                      >
+                        {t?.name ?? "Tag"}
+                      </span>
+                      {s.source === "ai" &&
+                        (s.status === "suggested"
+                          ? " · suggested by AI"
+                          : " · tagged by AI")}
+                      {s.note && ` · ${s.note}`}
+                    </p>
+                  </div>
+                  <div className="row moment-actions">
+                    {s.status === "suggested" && (
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        disabled={busy}
+                        onClick={() =>
+                          void act("PATCH", `/api/owner/snippets/${s.id}`, {
+                            status: "accepted",
+                          })
+                        }
+                      >
+                        Accept
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="link-btn small"
+                      disabled={busy}
+                      onClick={() =>
+                        void act("DELETE", `/api/owner/snippets/${s.id}`)
+                      }
+                    >
+                      {s.status === "suggested" ? "Reject" : "Remove"}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}

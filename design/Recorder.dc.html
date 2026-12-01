@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Spool new recording</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"
+        />
+        <style>
+          body {
+            margin: 0;
+          }
+          a {
+            color: #ff8a5c;
+          }
+          a:hover {
+            color: #ffb08f;
+          }
+          button,
+          select {
+            font-family: inherit;
+            cursor: pointer;
+          }
+        </style>
+      </helmet>
+      <div
+        style="
+          width: 880px;
+          height: 900px;
+          box-sizing: border-box;
+          background: #2b2e35;
+          color: #ecedee;
+          font-family: Inter, system-ui, sans-serif;
+          font-size: 13px;
+          padding: 48px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 40px;
+          overflow: hidden;
+        "
+      >
+        <div
+          style="
+            width: 420px;
+            border-radius: 16px;
+            background: #17181b;
+            border: 1px solid #34373d;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+            padding: 22px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+          "
+        >
+          <div
+            style="
+              font-family: &quot;Space Grotesk&quot;, Inter, sans-serif;
+              font-weight: 600;
+              font-size: 18px;
+            "
+          >
+            New recording
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(3, minmax(0, 1fr));
+              gap: 8px;
+            "
+          >
+            <button
+              style="
+                height: 76px;
+                border-radius: 10px;
+                border: 1px solid #ff6a3d;
+                background: #2a1810;
+                color: #ecedee;
+                font-size: 12px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+              "
+            >
+              <svg
+                aria-hidden="true"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+                <path d="M8 20h8M12 16v4"></path>
+              </svg>
+              Full screen
+            </button>
+            <button
+              style="
+                height: 76px;
+                border-radius: 10px;
+                border: 1px solid #34373d;
+                background: none;
+                color: #c9ccd1;
+                font-size: 12px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+              "
+            >
+              <svg
+                aria-hidden="true"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <path d="M3 9h18"></path>
+              </svg>
+              One window
+            </button>
+            <button
+              style="
+                height: 76px;
+                border-radius: 10px;
+                border: 1px solid #34373d;
+                background: none;
+                color: #c9ccd1;
+                font-size: 12px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+              "
+            >
+              <svg
+                aria-hidden="true"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <circle cx="12" cy="9" r="3.5"></circle>
+                <path d="M5 20c1-4 4-5 7-5s6 1 7 5"></path>
+              </svg>
+              Camera only
+            </button>
+          </div>
+
+          <label
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 6px;
+              color: #a4a7ad;
+              font-size: 12px;
+            "
+            >Camera
+            <select
+              style="
+                height: 44px;
+                border-radius: 8px;
+                border: 1px solid #34373d;
+                background: #1e2024;
+                color: #ecedee;
+                padding: 0 10px;
+                font-size: 13px;
+              "
+            >
+              <option>FaceTime HD Camera</option>
+              <option>No camera</option>
+            </select>
+          </label>
+
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label
+              style="
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                color: #a4a7ad;
+                font-size: 12px;
+              "
+              >Microphone
+              <select
+                style="
+                  height: 44px;
+                  border-radius: 8px;
+                  border: 1px solid #34373d;
+                  background: #1e2024;
+                  color: #ecedee;
+                  padding: 0 10px;
+                  font-size: 13px;
+                "
+              >
+                <option>MacBook Air Microphone</option>
+                <option>No microphone</option>
+              </select>
+            </label>
+            <div
+              role="img"
+              aria-label="Microphone level"
+              style="
+                height: 6px;
+                border-radius: 3px;
+                background: #26282d;
+                overflow: hidden;
+              "
+            >
+              <div style="width: 58%; height: 100%; background: #3dbe8b"></div>
+            </div>
+          </div>
+
+          <label
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              min-height: 32px;
+              color: #c9ccd1;
+            "
+            >Record computer sound
+            <input
+              type="checkbox"
+              style="accent-color: #ff6a3d; width: 18px; height: 18px"
+          /></label>
+          <label
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              min-height: 32px;
+              color: #c9ccd1;
+            "
+            >Hide desktop icons and notifications
+            <input
+              type="checkbox"
+              checked
+              style="accent-color: #ff6a3d; width: 18px; height: 18px"
+          /></label>
+
+          <button
+            style="
+              height: 48px;
+              border-radius: 10px;
+              border: none;
+              background: #ff6a3d;
+              color: #1a0b05;
+              font-weight: 600;
+              font-size: 14px;
+            "
+          >
+            Start recording
+          </button>
+          <div style="text-align: center; color: #a4a7ad; font-size: 12px">
+            3 second countdown · stop with ⌥⌘S
+          </div>
+        </div>
+
+        <div
+          style="
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+          "
+        >
+          <div style="color: #c9ccd1; font-size: 12px">
+            While recording: a small bar that stays out of the video
+          </div>
+          <div
+            style="
+              height: 56px;
+              border-radius: 28px;
+              background: #17181b;
+              border: 1px solid #34373d;
+              box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+              display: flex;
+              align-items: center;
+              gap: 6px;
+              padding: 0 8px 0 18px;
+            "
+          >
+            <span
+              aria-hidden="true"
+              style="
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                background: #ff4d4d;
+              "
+            ></span>
+            <span
+              style="
+                font-variant-numeric: tabular-nums;
+                font-weight: 500;
+                margin: 0 12px 0 6px;
+              "
+              >01:24</span
+            >
+            <button
+              aria-label="Pause"
+              style="
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                border: none;
+                background: #26282d;
+                color: #ecedee;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+                <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+              </svg>
+            </button>
+            <button
+              aria-label="Restart"
+              style="
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                border: none;
+                background: #26282d;
+                color: #ecedee;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M4 12a8 8 0 1 0 2.500-5.800"></path>
+                <path d="M4 4v5h5"></path>
+              </svg>
+            </button>
+            <button
+              aria-label="Discard"
+              style="
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                border: none;
+                background: #26282d;
+                color: #ecedee;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"></path>
+              </svg>
+            </button>
+            <button
+              style="
+                height: 44px;
+                padding: 0 18px;
+                border-radius: 22px;
+                border: none;
+                background: #ff4d4d;
+                color: #1a0505;
+                font-weight: 600;
+                font-size: 13px;
+              "
+            >
+              Stop
+            </button>
+          </div>
+          <div
+            style="
+              width: 132px;
+              height: 132px;
+              border-radius: 50%;
+              background: #17181b;
+              border: 3px solid rgba(255, 255, 255, 0.92);
+              box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 4px;
+              color: #c9ccd1;
+              font-size: 11px;
+            "
+          >
+            <svg
+              aria-hidden="true"
+              width="40"
+              height="40"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <circle cx="12" cy="8.5" r="3.5"></circle>
+              <path d="M5 20c1-4 4-5 7-5s6 1 7 5"></path>
+            </svg>
+            Live preview
+          </div>
+          <div
+            style="
+              color: #c9ccd1;
+              font-size: 12px;
+              max-width: 420px;
+              text-align: center;
+              line-height: 1.5;
+            "
+          >
+            The bubble is only a preview. Camera and screen are saved as
+            separate tracks, so you can move, resize or hide your face after
+            recording.
+          </div>
+        </div>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"$preview":{"width":880,"height":900}}'
+    >
+      class Component extends DCLogic {
+        renderVals() { return {}; }
+      }
+    </script>
+  </body>
+</html>

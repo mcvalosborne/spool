@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Spool insights</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"
+        />
+        <style>
+          body {
+            margin: 0;
+          }
+          a {
+            color: #ff8a5c;
+          }
+          a:hover {
+            color: #ffb08f;
+          }
+          button,
+          input {
+            font-family: inherit;
+          }
+          button {
+            cursor: pointer;
+          }
+        </style>
+      </helmet>
+      <div
+        style="
+          min-height: 980px;
+          box-sizing: border-box;
+          background: #0e0f11;
+          color: #ecedee;
+          font-family: Inter, system-ui, sans-serif;
+          font-size: 14px;
+        "
+      >
+        <header
+          style="
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 14px 24px;
+            border-bottom: 1px solid #26282d;
+          "
+        >
+          <a href="#library" style="font-size: 13px">Library</a>
+          <span aria-hidden="true" style="color: #6b6f76">/</span>
+          <div style="font-weight: 500">Onboarding walkthrough</div>
+          <div style="flex: 1"></div>
+          <button
+            style="
+              height: 44px;
+              padding: 0 14px;
+              border-radius: 8px;
+              border: 1px solid #34373d;
+              background: #17181b;
+              color: #ecedee;
+              font-size: 13px;
+            "
+          >
+            Copy link
+          </button>
+        </header>
+
+        <main
+          style="
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+          "
+        >
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+              gap: 12px;
+            "
+          >
+            <div
+              style="
+                border-radius: 12px;
+                border: 1px solid #26282d;
+                background: #17181b;
+                padding: 16px;
+              "
+            >
+              <div style="color: #a4a7ad; font-size: 12px">Views</div>
+              <div
+                style="
+                  font-family: &quot;Space Grotesk&quot;, Inter, sans-serif;
+                  font-weight: 600;
+                  font-size: 28px;
+                  margin-top: 6px;
+                "
+              >
+                [N]
+              </div>
+            </div>
+            <div
+              style="
+                border-radius: 12px;
+                border: 1px solid #26282d;
+                background: #17181b;
+                padding: 16px;
+              "
+            >
+              <div style="color: #a4a7ad; font-size: 12px">People</div>
+              <div
+                style="
+                  font-family: &quot;Space Grotesk&quot;, Inter, sans-serif;
+                  font-weight: 600;
+                  font-size: 28px;
+                  margin-top: 6px;
+                "
+              >
+                [N]
+              </div>
+            </div>
+            <div
+              style="
+                border-radius: 12px;
+                border: 1px solid #26282d;
+                background: #17181b;
+                padding: 16px;
+              "
+            >
+              <div style="color: #a4a7ad; font-size: 12px">Average watched</div>
+              <div
+                style="
+                  font-family: &quot;Space Grotesk&quot;, Inter, sans-serif;
+                  font-weight: 600;
+                  font-size: 28px;
+                  margin-top: 6px;
+                "
+              >
+                [N]%
+              </div>
+            </div>
+            <div
+              style="
+                border-radius: 12px;
+                border: 1px solid #26282d;
+                background: #17181b;
+                padding: 16px;
+              "
+            >
+              <div style="color: #a4a7ad; font-size: 12px">
+                Watched to the end
+              </div>
+              <div
+                style="
+                  font-family: &quot;Space Grotesk&quot;, Inter, sans-serif;
+                  font-weight: 600;
+                  font-size: 28px;
+                  margin-top: 6px;
+                "
+              >
+                [N]%
+              </div>
+            </div>
+          </div>
+
+          <section
+            style="
+              border-radius: 12px;
+              border: 1px solid #26282d;
+              background: #17181b;
+              padding: 18px;
+              display: flex;
+              flex-direction: column;
+              gap: 14px;
+            "
+          >
+            <div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 10px;
+                flex-wrap: wrap;
+              "
+            >
+              <h2
+                style="
+                  margin: 0;
+                  font-family: &quot;Space Grotesk&quot;, Inter, sans-serif;
+                  font-weight: 600;
+                  font-size: 16px;
+                "
+              >
+                Where people stop watching
+              </h2>
+              <div style="color: #a4a7ad; font-size: 12px">
+                Share of viewers still watching at each point. Dots are
+                comments.
+              </div>
+            </div>
+            <div
+              role="img"
+              aria-label="Example retention chart: starts at all viewers and declines across the video"
+              style="
+                height: 180px;
+                display: flex;
+                align-items: flex-end;
+                gap: 3px;
+                border-bottom: 1px solid #34373d;
+              "
+            >
+              <div
+                style="
+                  flex: 1;
+                  height: 100%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 97%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 93%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 90%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 88%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 86%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 80%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 78%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 77%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 74%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 62%;
+                  background: #ff6a3d;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 60%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 59%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 57%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 56%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 54%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 53%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 50%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 48%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+              <div
+                style="
+                  flex: 1;
+                  height: 46%;
+                  background: #4c63f0;
+                  border-radius: 2px 2px 0 0;
+                "
+              ></div>
+            </div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                color: #a4a7ad;
+                font-size: 12px;
+                font-variant-numeric: tabular-nums;
+              "
+            >
+              <span>0:00</span><span>0:30</span><span>1:00</span
+              ><span>1:30</span><span>2:14</span>
+            </div>
+            <div style="color: #c9ccd1; font-size: 13px">
+              The orange bar marks the biggest single drop. That is usually the
+              moment to tighten.
+            </div>
+          </section>
+
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 24px;
+              align-items: flex-start;
+            "
+          >
+            <section
+              style="
+                flex: 999 1 520px;
+                min-width: 0;
+                border-radius: 12px;
+                border: 1px solid #26282d;
+                background: #17181b;
+                padding: 18px;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+              "
+            >
+              <h2
+                style="
+                  margin: 0;
+                  font-family: &quot;Space Grotesk&quot;, Inter, sans-serif;
+                  font-weight: 600;
+                  font-size: 16px;
+                "
+              >
+                Who watched
+              </h2>
+              <div style="overflow-x: auto">
+                <table
+                  style="
+                    width: 100%;
+                    min-width: 480px;
+                    border-collapse: collapse;
+                    font-size: 13px;
+                  "
+                >
+                  <thead>
+                    <tr style="color: #a4a7ad; text-align: left">
+                      <th
+                        style="
+                          font-weight: 500;
+                          padding: 8px 8px 8px 0;
+                          border-bottom: 1px solid #26282d;
+                        "
+                      >
+                        When
+                      </th>
+                      <th
+                        style="
+                          font-weight: 500;
+                          padding: 8px;
+                          border-bottom: 1px solid #26282d;
+                        "
+                      >
+                        Who
+                      </th>
+                      <th
+                        style="
+                          font-weight: 500;
+                          padding: 8px;
+                          border-bottom: 1px solid #26282d;
+                        "
+                      >
+                        Where
+                      </th>
+                      <th
+                        style="
+                          font-weight: 500;
+                          padding: 8px;
+                          border-bottom: 1px solid #26282d;
+                        "
+                      >
+                        Device
+                      </th>
+                      <th
+                        style="
+                          font-weight: 500;
+                          padding: 8px 0 8px 8px;
+                          border-bottom: 1px solid #26282d;
+                        "
+                      >
+                        Watched
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td
+                        style="
+                          padding: 10px 8px 10px 0;
+                          border-bottom: 1px solid #26282d;
+                        "
+                      >
+                        [TIME]
+                      </td>
+                      <td
+                        style="
+                          padding: 10px 8px;
+                          border-bottom: 1px solid #26282d;
+                        "
+                      >
+                        [EMAIL, if you ask for one]
+                      </td>
+                      <td
+                        style="
+                          padding: 10px 8px;
+                          border-bottom: 1px solid #26282d;
+                        "
+                      >
+                        [CITY, COUNTRY]
+                      </td>
+                      <td
+                        style="
+                          padding: 10px 8px;
+                          border-bottom: 1px solid #26282d;
+                        "
+                      >
+                        [BROWSER · OS]
+                      </td>
+                      <td
+                        style="
+                          padding: 10px 0 10px 8px;
+                          border-bottom: 1px solid #26282d;
+                        "
+                      >
+                        [N]%
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 10px 8px 10px 0">[TIME]</td>
+                      <td style="padding: 10px 8px; color: #a4a7ad">
+                        Anonymous
+                      </td>
+                      <td style="padding: 10px 8px">[CITY, COUNTRY]</td>
+                      <td style="padding: 10px 8px">[BROWSER · OS]</td>
+                      <td style="padding: 10px 0 10px 8px">[N]%</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section
+              style="
+                flex: 1 1 320px;
+                min-width: 0;
+                border-radius: 12px;
+                border: 1px solid #26282d;
+                background: #17181b;
+                padding: 18px;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+              "
+            >
+              <h2
+                style="
+                  margin: 0;
+                  font-family: &quot;Space Grotesk&quot;, Inter, sans-serif;
+                  font-weight: 600;
+                  font-size: 16px;
+                "
+              >
+                Link settings
+              </h2>
+              <label
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 6px;
+                  color: #a4a7ad;
+                  font-size: 12px;
+                "
+                >Password (optional)
+                <input
+                  type="text"
+                  style="
+                    height: 44px;
+                    border-radius: 8px;
+                    border: 1px solid #34373d;
+                    background: #0e0f11;
+                    color: #ecedee;
+                    padding: 0 12px;
+                    font-size: 14px;
+                    box-sizing: border-box;
+                    width: 100%;
+                  "
+                />
+              </label>
+              <label
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 6px;
+                  color: #a4a7ad;
+                  font-size: 12px;
+                "
+                >Expires on (optional)
+                <input
+                  type="date"
+                  style="
+                    height: 44px;
+                    border-radius: 8px;
+                    border: 1px solid #34373d;
+                    background: #0e0f11;
+                    color: #ecedee;
+                    padding: 0 12px;
+                    font-size: 14px;
+                    box-sizing: border-box;
+                    width: 100%;
+                  "
+                />
+              </label>
+              <label
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  min-height: 44px;
+                  color: #c9ccd1;
+                "
+                >Ask viewers for their email
+                <input
+                  type="checkbox"
+                  style="accent-color: #ff6a3d; width: 18px; height: 18px"
+              /></label>
+              <label
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  min-height: 44px;
+                  color: #c9ccd1;
+                "
+                >Allow comments
+                <input
+                  type="checkbox"
+                  checked
+                  style="accent-color: #ff6a3d; width: 18px; height: 18px"
+              /></label>
+              <label
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  min-height: 44px;
+                  color: #c9ccd1;
+                "
+                >Allow download
+                <input
+                  type="checkbox"
+                  style="accent-color: #ff6a3d; width: 18px; height: 18px"
+              /></label>
+              <button
+                style="
+                  height: 44px;
+                  border-radius: 8px;
+                  border: 1px solid #7a2e2e;
+                  background: #2a1414;
+                  color: #ffb4b4;
+                  font-size: 14px;
+                "
+              >
+                Turn this link off
+              </button>
+            </section>
+          </div>
+        </main>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"$preview":{"width":1280,"height":980}}'
+    >
+      class Component extends DCLogic {
+        renderVals() { return {}; }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,445 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { SpoolMark } from "@/components/icons";
+import { DownloadButton, SiteHeader } from "@/components/site-header";
+import { LandingTabs, type LandingTab } from "@/components/landing-tabs";
+import { redirect } from "next/navigation";
+import { BrandHome } from "@/components/brand-home";
+import { getBrand, isBranded } from "@/lib/brand";
+import { env } from "@/lib/env";
+import { getRepoInfo } from "@/lib/github";
+import { isOwnerPage } from "@/lib/page-context";
+
+export const dynamic = "force-dynamic";
+
+const LANDING: Metadata = {
+  title: "Spool · Screen recordings that look edited",
+  description:
+    "A Mac app for polished screen recordings: automatic zooms, backgrounds, a movable camera bubble, transcript editing, and share links that show who watched.",
+  robots: { index: true, follow: true },
+};
+
+export async function generateMetadata(): Promise<Metadata> {
+  const b = await getBrand();
+  if (!isBranded(b)) return LANDING;
+  const title = b.name ? `Videos from ${b.name}` : "Shared videos";
+  return { title, robots: { index: false, follow: false }, ...(b.logo ? { icons: { icon: b.logo } } : {}) };
+}
+
+const BACKGROUNDS: LandingTab[] = [
+  ["Aurora", "aurora"],
+  ["Ember", "ember"],
+  ["Lagoon", "lagoon"],
+  ["Sky", "sky"],
+  ["Paper", "paper"],
+  ["Graphite", "graphite"],
+].map(([label = "", id = ""]): LandingTab => ({
+  label,
+  src: `/landing/bg-${id}.jpg`,
+  width: 1600,
+  height: 900,
+  alt: `A recording on the ${label} background`,
+}));
+
+const SHAPES: LandingTab[] = [
+  {
+    label: "Wide 16:9",
+    src: "/landing/aspect-16x9.jpg",
+    width: 1600,
+    height: 900,
+    caption: "Presentations, YouTube and docs.",
+  },
+  {
+    label: "Classic 4:3",
+    src: "/landing/aspect-4x3.jpg",
+    width: 1440,
+    height: 1080,
+    caption: "Slides and course platforms.",
+  },
+  {
+    label: "Square 1:1",
+    src: "/landing/aspect-1x1.jpg",
+    width: 1080,
+    height: 1080,
+    caption: "LinkedIn and X posts.",
+  },
+  {
+    label: "Vertical 9:16",
+    src: "/landing/aspect-9x16.jpg",
+    width: 1080,
+    height: 1920,
+    caption: "Stories, Reels and Shorts.",
+  },
+].map((t) => ({ ...t, alt: `The same recording in ${t.label}` }));
+
+/** A transcript as the editor shows it: words, struck-out filler words and removed pauses. */
+const TRANSCRIPT: { w: string; cut?: boolean; pause?: boolean }[] = [
+  { w: "So" },
+  { w: "um,", cut: true },
+  { w: "this" },
+  { w: "is" },
+  { w: "the" },
+  { w: "new" },
+  { w: "reports" },
+  { w: "page." },
+  { w: "1.8s pause", pause: true },
+  { w: "You" },
+  { w: "click" },
+  { w: "like,", cut: true },
+  { w: "New" },
+  { w: "report," },
+  { w: "give" },
+  { w: "it" },
+  { w: "a" },
+  { w: "name," },
+  { w: "uh,", cut: true },
+  { w: "and" },
+  { w: "pick" },
+  { w: "what" },
+  { w: "it" },
+  { w: "tracks." },
+  { w: "2.4s pause", pause: true },
+  { w: "That's" },
+  { w: "it." },
+];
+
+function Point({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <p className="lp-point">
+      <b>{title}</b> {children}
+    </p>
+  );
+}
+
+export default async function Home() {
+  const [owner, brand] = await Promise.all([isOwnerPage(), getBrand()]);
+  // A white-labelled site shows its own front door, or sends visitors to the brand's site, instead of the Spool landing page.
+  if (!owner && brand.redirectRoot && brand.homeUrl) redirect(brand.homeUrl);
+  if (isBranded(brand)) return <BrandHome b={brand} owner={owner} ownerName={env().ownerName} />;
+  // The self-hosting guide lives on GitHub; link it only once the repository is public.
+  const repo = await getRepoInfo();
+  const account = owner
+    ? { href: "/dashboard", label: "Dashboard" }
+    : { href: "/login", label: "Sign in" };
+  return (
+    <div className="lp">
+      <SiteHeader home account={account} />
+
+      <main>
+        <section className="lp-hero">
+          <p className="lp-eyebrow">Screen recorder for Mac</p>
+          <h1>Screen recordings that look edited.</h1>
+          <p className="lp-lede">
+            Record your screen, camera and voice. Spool adds the zooms, the
+            background and the polish, then gives you a link that shows who
+            watched.
+          </p>
+          <div className="lp-cta">
+            <DownloadButton />
+            <p className="lp-fine">Free for work too · Open source · macOS 15 or later · Apple silicon</p>
+          </div>
+          <div className="lp-stage">
+            <div className="lp-glow" aria-hidden="true" />
+            <video
+              className="lp-hero-video"
+              src="/landing/hero.mp4"
+              poster="/landing/hero.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              width={1920}
+              height={1080}
+              aria-label="A screen recording made with Spool, zooming in on each click"
+            />
+          </div>
+          <p className="lp-stage-note">
+            Rendered by Spool. The zooms follow each click on their own.
+          </p>
+        </section>
+
+        <section className="lp-section" id="tour">
+          <p className="lp-eyebrow">Tour</p>
+          <h2>See all of it in under two minutes.</h2>
+          <p className="lp-sub">
+            Recording, editing by text, captions, camera layouts and the share
+            page, start to finish. No sound needed.
+          </p>
+          <div className="lp-shot">
+            <video
+              className="lp-hero-video"
+              src="/landing/tour.mp4"
+              poster="/landing/tour.jpg"
+              controls
+              playsInline
+              preload="none"
+              width={1920}
+              height={1080}
+              aria-label="A silent tour of Spool, under two minutes. Each feature is named on screen."
+            />
+          </div>
+        </section>
+
+        <section className="lp-section" id="style">
+          <p className="lp-eyebrow">Style</p>
+          <h2>Looks good before you touch it.</h2>
+          <p className="lp-sub">
+            Every recording lands on a soft background with padding, rounded
+            corners and a shadow. Pick a look once, save it as your default, and
+            every video matches.
+          </p>
+          <LandingTabs tabs={BACKGROUNDS} />
+          <div className="lp-points">
+            <Point title="Zooms on clicks.">
+              Spool zooms in where you click and follows the pointer.
+            </Point>
+            <Point title="Your face, your way.">
+              Camera, screen and sound are separate tracks, so the bubble can
+              move or hide after you record.
+            </Point>
+            <Point title="Save as default.">
+              Your style carries over to every new recording.
+            </Point>
+          </div>
+        </section>
+
+        <section className="lp-section">
+          <p className="lp-eyebrow">Any shape</p>
+          <h2>One recording. Every shape.</h2>
+          <p className="lp-sub">
+            Switch the canvas after recording. The zooms re-aim for the new
+            shape.
+          </p>
+          <LandingTabs tabs={SHAPES} frameClass="lt-frame-dark" />
+        </section>
+
+        <section className="lp-section" id="edit">
+          <p className="lp-eyebrow">Edit by text</p>
+          <h2>Delete a word. It&apos;s gone from the video.</h2>
+          <p className="lp-sub">
+            Spool transcribes on your Mac, with nothing uploaded. Edit the text
+            and the video follows. One click removes every pause and filler
+            word.
+          </p>
+          <div
+            className="lp-transcript"
+            aria-label="Example transcript with filler words and pauses removed"
+          >
+            <div className="lp-transcript-bar">
+              <span>Transcript</span>
+              <span className="lp-chip">Remove pauses</span>
+              <span className="lp-chip">Remove filler words</span>
+            </div>
+            <p>
+              {TRANSCRIPT.map((t, i) =>
+                t.pause ? (
+                  <span key={i} className="lp-pause">
+                    {t.w}
+                  </span>
+                ) : (
+                  <span
+                    key={i}
+                    className={t.cut ? "lp-word lp-cut" : "lp-word"}
+                  >
+                    {t.w}
+                  </span>
+                ),
+              )}
+            </p>
+          </div>
+        </section>
+
+        <section className="lp-section" id="share">
+          <p className="lp-eyebrow">Share</p>
+          <h2>Send a link, not a file.</h2>
+          <p className="lp-sub">
+            One click exports a small file, uploads it to your share site and
+            copies the link. Viewers watch in the browser and leave comments
+            pinned to the moment.
+          </p>
+          <div className="lp-shot">
+            <Image
+              src="/landing/viewer.jpg"
+              alt="The page a viewer sees: the video, comments pinned to times, reactions and playback speed"
+              width={1600}
+              height={888}
+              sizes="(max-width: 1100px) 100vw, 1040px"
+            />
+          </div>
+          <div className="lp-points">
+            <Point title="Private by default.">
+              Add a password, ask for the viewer&apos;s email, or set an expiry
+              date.
+            </Point>
+            <Point title="Comments at the moment.">
+              Viewers pin comments and reactions to a time in the video.
+            </Point>
+            <Point title="Turn it off.">
+              Switch a link off or delete the video at any time.
+            </Point>
+          </div>
+        </section>
+
+        <section className="lp-section">
+          <p className="lp-eyebrow">Insights</p>
+          <h2>Know who watched, and where they stopped.</h2>
+          <p className="lp-sub">
+            See each viewer, how much they watched and where people dropped off,
+            so you know what to tighten next time. No paid plan needed.
+          </p>
+          <div className="lp-shot">
+            <Image
+              src="/landing/dashboard.jpg"
+              alt="The dashboard for one video: views, average watched, a drop-off chart and a table of viewers"
+              width={1600}
+              height={1118}
+              sizes="(max-width: 1100px) 100vw, 1040px"
+            />
+          </div>
+        </section>
+
+        <section className="lp-section" id="yours">
+          <p className="lp-eyebrow">Free and yours</p>
+          <h2>Your site, your brand, no subscription.</h2>
+          <p className="lp-sub">
+            Spool is free and open source. Host the share site yourself and
+            your links carry your domain, your logo and your colours, so
+            viewers see your company, not ours. Make a video public and its
+            transcript helps people find it in search, or embed it on your
+            own pages.
+          </p>
+          <div className="lp-shot">
+            <Image
+              src="/landing/branded.jpg"
+              alt="A share page with a made-up brand: its own logo, colours and font in place of Spool's"
+              width={1600}
+              height={833}
+              sizes="(max-width: 1100px) 100vw, 1040px"
+            />
+          </div>
+          <div className="lp-points">
+            <Point title="Free.">
+              No plan, no seat price, no watermark. MIT licensed.
+            </Point>
+            <Point title="Your domain.">
+              Links look like videos.yourcompany.com/v/…, on hosting you
+              control.
+            </Point>
+            <Point title="Your brand.">
+              Set the logo, colours and font in the dashboard, or have Claude
+              set them through the MCP connector.
+            </Point>
+          </div>
+          {repo && (
+            <p className="lp-fine lp-yours-link">
+              <a href={`${repo.url}/blob/main/docs/self-hosting.md`}>
+                How to host it yourself →
+              </a>
+            </p>
+          )}
+        </section>
+
+        <section className="lp-section" id="claude">
+          <p className="lp-eyebrow">MCP connector</p>
+          <h2>Run your videos from Claude.</h2>
+          <p className="lp-sub">
+            Your share site comes with an MCP connector. Add it to Claude and
+            ask who watched, what was said, or for embed code, and change links
+            without opening the dashboard.
+          </p>
+          <div className="lp-chat" role="img" aria-label="An example conversation where Claude reports who finished a video, makes it public and returns embed code">
+            <div className="lp-chat-user">
+              Who finished the Northlight onboarding video this week? Make it
+              public and give me embed code for our blog.
+            </div>
+            <div className="lp-chat-tools" aria-hidden="true">
+              <span>activity_summary</span>
+              <span>get_video</span>
+              <span>update_video</span>
+              <span>get_embed_code</span>
+            </div>
+            <div className="lp-chat-reply">
+              <p>
+                14 people watched <b>Northlight onboarding</b> this week and 9
+                finished it. Most who left did so at 2:40, on the pricing slide.
+              </p>
+              <p>
+                It&apos;s public now, with the description &ldquo;A five-minute
+                tour of Northlight for new customers.&rdquo; Here&apos;s the code
+                for your blog. It includes the transcript, so the post gets the
+                search credit:
+              </p>
+              <pre className="lp-chat-code">{`<iframe src="https://videos.northlight.co/v/k3Fq…/embed"
+  title="Northlight onboarding" allowfullscreen></iframe>
+<details><summary>Transcript</summary>…</details>`}</pre>
+            </div>
+            <p className="lp-chat-note">Example conversation</p>
+          </div>
+          <div className="lp-points">
+            <Point title="Ask in plain words.">
+              Who watched, where they stopped, what the comments say, what was
+              said at 3:10.
+            </Point>
+            <Point title="Change links by asking.">
+              Make a video public, add a password or expiry, set the button,
+              turn a link off.
+            </Point>
+            <Point title="Brand from your design system.">
+              Claude reads your Claude Design system and sets the logo, colours
+              and font on every share page.
+            </Point>
+          </div>
+          <p className="lp-fine lp-yours-link">
+            Add <code>videos.yourcompany.com/api/mcp</code> as a connector in
+            Claude, or any app that speaks MCP.
+            {repo && (
+              <>
+                {" "}
+                <a href={`${repo.url}/blob/main/docs/mcp.md`}>Set it up →</a>
+              </>
+            )}
+          </p>
+        </section>
+
+        <section className="lp-section lp-private">
+          <h2>Your recordings stay on your Mac.</h2>
+          <div className="lp-points">
+            <Point title="Local first.">
+              Recordings live in your Movies folder. Nothing leaves until you
+              share.
+            </Point>
+            <Point title="On-device transcripts.">
+              Speech is turned into text on your Mac.
+            </Point>
+            <Point title="Your own share site.">
+              Links are hosted on a site you control.
+            </Point>
+          </div>
+        </section>
+
+        <section className="lp-final">
+          <SpoolMark size={34} />
+          <h2>Make your next recording look edited.</h2>
+          <DownloadButton />
+          <p className="lp-fine">Free for work too · Open source · macOS 15 or later · Apple silicon</p>
+        </section>
+      </main>
+
+      <footer className="lp-foot">
+        <span className="wordmark">
+          <SpoolMark size={16} />
+          Spool
+        </span>
+        <Link href={account.href}>{owner ? "Dashboard" : "Owner sign in"}</Link>
+      </footer>
+    </div>
+  );
+}
