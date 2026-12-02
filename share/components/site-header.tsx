@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { DownloadIcon, GitHubMark, SpoolMark, StarIcon } from "@/components/icons";
 import { publishedPosts } from "@/lib/blog";
-import { formatStars, getRepoInfo } from "@/lib/github";
+import { formatStars, getRepoInfo, starsToShow } from "@/lib/github";
 
 export function DownloadButton({ size = "lg" }: { size?: "lg" | "sm" }) {
   return (
@@ -12,22 +12,28 @@ export function DownloadButton({ size = "lg" }: { size?: "lg" | "sm" }) {
   );
 }
 
-/** Star count links to the repository. Hidden until the repository is public. */
+/**
+ * Links to the repository. Hidden until it's public; the star count appears only from
+ * MIN_STARS_SHOWN stars (the hourly cached count crosses it without a redeploy).
+ */
 async function GitHubButton() {
   const repo = await getRepoInfo();
   if (!repo) return null;
+  const stars = starsToShow(repo.stars);
   return (
     <a
       className="lp-github"
       href={repo.url}
-      aria-label={`Spool on GitHub, ${repo.stars} ${repo.stars === 1 ? "star" : "stars"}`}
+      aria-label={stars === null ? "Spool on GitHub" : `Spool on GitHub, ${stars} stars`}
     >
       <GitHubMark size={16} />
-      <span className="lp-github-label">Star</span>
-      <span className="lp-github-count">
-        <StarIcon size={12} />
-        {formatStars(repo.stars)}
-      </span>
+      <span className="lp-github-label">{stars === null ? "GitHub" : "Star"}</span>
+      {stars !== null && (
+        <span className="lp-github-count">
+          <StarIcon size={12} />
+          {formatStars(stars)}
+        </span>
+      )}
     </a>
   );
 }

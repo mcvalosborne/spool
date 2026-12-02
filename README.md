@@ -44,6 +44,18 @@ Spool has two parts:
 
 Recordings live in `~/Movies/Spool`, one folder each. The raw tracks are never changed; edits are stored in `project.json`.
 
+## Known limits
+
+- **Sharing needs your own share site.** Recording, editing and exporting work straight away. Links come from a share site you host yourself (free, about half an hour to set up: see [Host Spool yourself](docs/self-hosting.md)). There's no hosted version yet.
+- **One owner per share site.** No team accounts yet.
+- **Folders sync one way,** from the Mac app to the share site. Renaming or deleting a folder on the site doesn't change it in the Mac app.
+- **Browser recordings are plain.** No automatic zooms or editing: those need the Mac app.
+- **The camera bubble in browser recordings works in Chrome and Edge only.** Safari and Firefox record the screen without it.
+- **Firefox records WebM,** which the Mac app can't import. Chrome, Edge and Safari record MP4.
+- **Transcripts on the share site need an AssemblyAI or OpenAI key.** OpenAI takes files up to 25 MB, a few minutes of screen video; AssemblyAI has no practical limit. Recordings from the Mac app get free on-device transcripts instead.
+- **AI tagging needs your own key** (Claude, OpenAI, Grok or Gemini), or Apple Intelligence on your Mac.
+- **The Mac app needs macOS 15 or later.**
+
 ## Get started
 
 ```bash

@@ -1,6 +1,9 @@
 /** The public repository the landing page links to. Forks can point it at their own with GITHUB_REPO. */
 export const GITHUB_REPO = (process.env.GITHUB_REPO ?? "mcvalosborne/spool").trim();
 
+/** Show the star count only from this many stars. Below it the button says "GitHub" with no number. */
+export const MIN_STARS_SHOWN = 25;
+
 export interface RepoInfo {
   url: string;
   stars: number;
@@ -25,6 +28,11 @@ export async function getRepoInfo(): Promise<RepoInfo | null> {
   } catch {
     return null;
   }
+}
+
+/** The count to show, or null while it's below MIN_STARS_SHOWN and would make the project look quiet. */
+export function starsToShow(stars: number): number | null {
+  return stars >= MIN_STARS_SHOWN ? stars : null;
 }
 
 /** 1234 → "1.2k". */

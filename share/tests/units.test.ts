@@ -247,3 +247,14 @@ describe("viewing by chapter and tag", () => {
     expect(rows).toEqual([{ tagId: "a", moments: 2, watching: 0.75 }]);
   });
 });
+
+describe("GitHub star count", () => {
+  it("shows the number only from 25 stars", async () => {
+    const { starsToShow, MIN_STARS_SHOWN } = await import("@/lib/github");
+    expect(MIN_STARS_SHOWN).toBe(25);
+    expect(starsToShow(0)).toBeNull();
+    expect(starsToShow(24)).toBeNull();
+    expect(starsToShow(25)).toBe(25);
+    expect(starsToShow(1200)).toBe(1200);
+  });
+});
