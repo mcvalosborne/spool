@@ -385,6 +385,26 @@ export async function deleteSnippet(id: string): Promise<boolean> {
 }
 
 /** Accepted snippet counts per video and tag, for the overview grid. */
+/**
+ * Remove suggested moments that repeat another moment of the same tag on the same lines (more
+ * than half overlapping). Accepted moments always stay; among suggestions the oldest stays.
+ * Safe to run at any time, and from runs happening at once: they all keep the same one.
+ */
+export async function dedupeSnippets(videoId?: string): Promise<number> {
+  const rows = await query<{ id: string }>(
+    `delete from tag_snippets s using tag_snippets k
+      where s.video_id = k.video_id and s.tag_id = k.tag_id and s.id <> k.id
+        and s.status = 'suggested'
+        and (k.status = 'accepted' or k.created_at < s.created_at or (k.created_at = s.created_at and k.id < s.id))
+        and least(s.end_sec, k.end_sec) - greatest(s.start_sec, k.start_sec)
+            > 0.5 * greatest(0.1, least(s.end_sec - s.start_sec, k.end_sec - k.start_sec))
+        ${videoId ? "and s.video_id = $1" : ""}
+      returning s.id`,
+    videoId ? [videoId] : [],
+  );
+  return rows.length;
+}
+
 /** Per video: accepted moments by tag, and how many suggestions wait for review. */
 export async function libraryTagSummary(): Promise<Map<string, { tags: Array<{ tagId: string; count: number }>; toReview: number }>> {
   const rows = await query<{ video_id: string; tag_id: string; status: string; n: number }>(

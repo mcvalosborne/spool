@@ -13,6 +13,7 @@ import { env } from "./env";
 import { formatDuration } from "./format";
 import {
   addSnippets,
+  dedupeSnippets,
   listSnippets,
   listTags,
   type Snippet,
@@ -654,8 +655,10 @@ export async function storeSuggestions(video: Video, items: SuggestionInput[], e
     });
   }
   const added = await addSnippets(video, keep);
+  // Another run on this video may have saved the same moments while this one was waiting on the AI.
+  const repeats = await dedupeSnippets(video.id);
   await query(`update videos set ai_tagged_at = now() where id = $1`, [video.id]);
-  return { added: added.length, skipped };
+  return { added: Math.max(0, added.length - repeats), skipped: skipped + repeats };
 }
 
 /** Whether automatic tagging with the owner's key is on (the Mac skips its own suggestions then). */

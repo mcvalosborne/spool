@@ -69,7 +69,7 @@ describe("OpenAI", () => {
     const res = await startRoute(req("POST", `/api/owner/videos/${v.id}/transcribe`, { cookie: owner(), json: {} }), ctx({ id: v.id }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ status: "done" });
-    const init = fetchMock.mock.calls[0]![1] as RequestInit;
+    const init = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1];
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer secret-key-1234");
     expect((await getVideo(v.id))?.captions).toEqual([
       [0, 2.5, "Hello there."],

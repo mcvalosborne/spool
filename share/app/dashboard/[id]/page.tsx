@@ -21,7 +21,7 @@ import {
   formatRelative,
 } from "@/lib/format";
 import { isVideoId } from "@/lib/ids";
-import { listSnippets, listTags } from "@/lib/tags";
+import { listSnippets, listTags, dedupeSnippets } from "@/lib/tags";
 import { chapterRows, tagRows } from "@/lib/segments";
 import { getAiSettings } from "@/lib/ai";
 import { pageBaseUrl, requireOwnerPage } from "@/lib/page-context";
@@ -54,6 +54,8 @@ export default async function VideoInsightsPage({
   const found = isVideoId(id) ? await getVideoWithStats(id) : null;
   if (!found) notFound();
   const { video, stats } = found;
+  // Clear repeats left by tagging runs that overlapped.
+  await dedupeSnippets(video.id);
 
   const [retention, viewers, comments, base, tags, snippets, ai] = await Promise.all([
     getRetention(video),

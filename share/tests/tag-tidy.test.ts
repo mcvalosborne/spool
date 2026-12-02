@@ -80,3 +80,31 @@ describe("merging tags", () => {
     expect(self.status).toBe(400);
   });
 });
+
+describe("repeated moments", () => {
+  it("keeps one of each, preferring an accepted moment", async () => {
+    const { dedupeSnippets } = await import("@/lib/tags");
+    const v = await readyVideo({ title: "Ridge Runner", durationSec: 120 });
+    const video = (await getVideo(v.id))!;
+    const tag = await createTag({ name: "Flying", description: "", color: "#e3b341", public: false });
+    const other = await createTag({ name: "Controls", description: "", color: "#4c63f0", public: false });
+    await addSnippets(video, [
+      { tagId: tag.id, startSec: 14, endSec: 27, status: "suggested", source: "ai" },
+      { tagId: tag.id, startSec: 14, endSec: 27, status: "suggested", source: "ai" },
+      { tagId: tag.id, startSec: 14.2, endSec: 26, status: "suggested", source: "ai" },
+      { tagId: tag.id, startSec: 28, endSec: 40, status: "accepted" },
+      { tagId: tag.id, startSec: 28, endSec: 40, status: "suggested", source: "ai" },
+      { tagId: tag.id, startSec: 60, endSec: 70, status: "suggested", source: "ai" },
+      // Same lines, different tag: both stay.
+      { tagId: other.id, startSec: 14, endSec: 27, status: "suggested", source: "ai" },
+    ]);
+    expect(await dedupeSnippets(v.id)).toBe(3);
+    const left = await listSnippets({ videoId: v.id });
+    const mine = left.filter((s) => s.tagId === tag.id).sort((a, b) => a.startSec - b.startSec);
+    // One of the three copies at 0:14 stays (which one is arbitrary within a single batch).
+    expect(mine.map((s) => Math.floor(s.startSec))).toEqual([14, 28, 60]);
+    expect(mine.map((s) => s.status)).toEqual(["suggested", "accepted", "suggested"]);
+    expect(left.filter((s) => s.tagId === other.id)).toHaveLength(1);
+    expect(await dedupeSnippets(v.id)).toBe(0);
+  });
+});

@@ -7,7 +7,7 @@ import { getAiSettings } from "@/lib/ai";
 import { listProposals } from "@/lib/proposals";
 import { formatDuration } from "@/lib/format";
 import { requireOwnerPage } from "@/lib/page-context";
-import { isTagId, listSnippets, listTags, tagMatrix } from "@/lib/tags";
+import { isTagId, listSnippets, listTags, tagMatrix, dedupeSnippets } from "@/lib/tags";
 import { listReadyVideos } from "@/lib/videos";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +20,7 @@ export default async function TagsPage({
 }) {
   await requireOwnerPage();
   const sp = await searchParams;
+  await dedupeSnippets();
   const [tags, matrix, videos, proposals, ai] = await Promise.all([
     listTags(),
     tagMatrix(),
