@@ -83,6 +83,7 @@ final class ConnectModel: ObservableObject {
 
     /// Called with every spool:// link the system hands the app.
     func handle(_ url: URL) {
+        if url.scheme == "spool", url.host == "supporter" { ChipIn.markSupporter(); return }
         guard url.scheme == "spool", url.host == "connect" else { return }
         NSApp.activate(ignoringOtherApps: true)
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
