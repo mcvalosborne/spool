@@ -22,7 +22,7 @@ for arg in "$@"; do
   esac
 done
 
-VERSION="0.5.1"
+VERSION="0.5.2"
 # Sparkle compares CFBundleVersion, so it must grow with every release: use the commit count.
 BUILD_NUMBER="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 APP="build/Spool.app"

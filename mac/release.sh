@@ -9,10 +9,11 @@ set -euo pipefail
 cd "$(dirname "$0")"
 BUCKET="${SPOOL_BUCKET:-spool-share}"
 SITE="${SPOOL_SITE:-https://spool.cam}"
-# The official build checks this site for updates and connects to it by default.
+# The official build checks this site for updates. It doesn't connect to it by default: spool.cam
+# is one person's share site, and everyone else shares from their own.
 export SPOOL_APPCAST_URL="${SPOOL_APPCAST_URL:-$SITE/appcast.xml}"
 export SPOOL_UPDATE_KEY="${SPOOL_UPDATE_KEY:-ndG1zuY9mj5iaRomo/mdq+7TWlNICzdIdTn7P7ziRgc=}"
-export SPOOL_DEFAULT_SITE="${SPOOL_DEFAULT_SITE:-$SITE}"
+export SPOOL_DEFAULT_SITE="${SPOOL_DEFAULT_SITE:-}"
 
 ./build-app.sh --universal --notarize --dmg
 

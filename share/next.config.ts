@@ -50,7 +50,7 @@ const embedCsp = [...cspBase, `frame-ancestors ${embedAncestors()}`].join("; ");
 const security = [
   { key: "Referrer-Policy", value: "no-referrer" },
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(self), display-capture=(self), geolocation=()" },
+  { key: "Permissions-Policy", value: "camera=(self), microphone=(self), display-capture=(self), geolocation=()" },
 ];
 
 const nextConfig: NextConfig = {

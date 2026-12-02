@@ -94,11 +94,12 @@ describe("repeated moments", () => {
       { tagId: tag.id, startSec: 14.2, endSec: 26, status: "suggested", source: "ai" },
       { tagId: tag.id, startSec: 28, endSec: 40, status: "accepted" },
       { tagId: tag.id, startSec: 28, endSec: 40, status: "suggested", source: "ai" },
+      { tagId: tag.id, startSec: 28.1, endSec: 40, status: "accepted" },
       { tagId: tag.id, startSec: 60, endSec: 70, status: "suggested", source: "ai" },
       // Same lines, different tag: both stay.
       { tagId: other.id, startSec: 14, endSec: 27, status: "suggested", source: "ai" },
     ]);
-    expect(await dedupeSnippets(v.id)).toBe(3);
+    expect(await dedupeSnippets(v.id)).toBe(4);
     const left = await listSnippets({ videoId: v.id });
     const mine = left.filter((s) => s.tagId === tag.id).sort((a, b) => a.startSec - b.startSec);
     // One of the three copies at 0:14 stays (which one is arbitrary within a single batch).

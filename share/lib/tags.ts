@@ -386,16 +386,16 @@ export async function deleteSnippet(id: string): Promise<boolean> {
 
 /** Accepted snippet counts per video and tag, for the overview grid. */
 /**
- * Remove suggested moments that repeat another moment of the same tag on the same lines (more
- * than half overlapping). Accepted moments always stay; among suggestions the oldest stays.
+ * Remove moments that repeat another moment of the same tag on the same lines (more than half
+ * overlapping). An accepted moment beats a suggestion; otherwise the oldest stays.
  * Safe to run at any time, and from runs happening at once: they all keep the same one.
  */
 export async function dedupeSnippets(videoId?: string): Promise<number> {
   const rows = await query<{ id: string }>(
     `delete from tag_snippets s using tag_snippets k
       where s.video_id = k.video_id and s.tag_id = k.tag_id and s.id <> k.id
-        and s.status = 'suggested'
-        and (k.status = 'accepted' or k.created_at < s.created_at or (k.created_at = s.created_at and k.id < s.id))
+        and ((k.status = 'accepted' and s.status = 'suggested')
+             or (k.status = s.status and (k.created_at < s.created_at or (k.created_at = s.created_at and k.id < s.id))))
         and least(s.end_sec, k.end_sec) - greatest(s.start_sec, k.start_sec)
             > 0.5 * greatest(0.1, least(s.end_sec - s.start_sec, k.end_sec - k.start_sec))
         ${videoId ? "and s.video_id = $1" : ""}
@@ -421,16 +421,21 @@ export async function libraryTagSummary(): Promise<Map<string, { tags: Array<{ t
   return out;
 }
 
+/** Per video and tag: accepted moments (`count`) and suggestions still to review (`pending`). */
 export async function tagMatrix(): Promise<
-  Array<{ videoId: string; tagId: string; count: number }>
+  Array<{ videoId: string; tagId: string; count: number; pending: number }>
 > {
-  const rows = await query<{ video_id: string; tag_id: string; n: number }>(
-    `select video_id, tag_id, count(*)::int as n from tag_snippets where status = 'accepted' group by video_id, tag_id`,
+  const rows = await query<{ video_id: string; tag_id: string; n: number; p: number }>(
+    `select video_id, tag_id,
+            count(*) filter (where status = 'accepted')::int as n,
+            count(*) filter (where status = 'suggested')::int as p
+       from tag_snippets group by video_id, tag_id`,
   );
   return rows.map((r) => ({
     videoId: r.video_id,
     tagId: r.tag_id,
     count: Number(r.n),
+    pending: Number(r.p),
   }));
 }
 

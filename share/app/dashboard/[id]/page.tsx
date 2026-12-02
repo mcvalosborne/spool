@@ -8,6 +8,7 @@ import { OwnerPreview } from "@/components/owner-preview";
 import { FolderPicker } from "@/components/folder-picker";
 import { listFolders } from "@/lib/folders";
 import { getTranscriptionSettings, isTranscribing } from "@/lib/transcribe";
+import { listProposals } from "@/lib/proposals";
 import { CopyButton, DeleteCommentButton } from "@/components/owner-controls";
 import { RetentionChart } from "@/components/retention-chart";
 import { getRetention, listViewers } from "@/lib/analytics";
@@ -152,6 +153,9 @@ export default async function VideoInsightsPage({
           aiReady={ai.hasKey}
           transcriber={transcription.hasKey ? (transcription.provider === "openai" ? "OpenAI" : "AssemblyAI") : null}
           transcribing={await isTranscribing(video.id)}
+          ideas={(await listProposals())
+            .filter((p) => p.videos.includes(video.id))
+            .map((p) => ({ id: p.id, name: p.name, description: p.description }))}
           tags={tags.map((t) => ({ id: t.id, name: t.name, color: t.color }))}
           snippets={snippets.map((s) => ({
             id: s.id,

@@ -4,6 +4,7 @@ import { SpoolMark } from "@/components/icons";
 import { LoginForm } from "@/components/login-form";
 import { safeNextPath } from "@/lib/connect";
 import { env } from "@/lib/env";
+import { getRepoInfo } from "@/lib/github";
 import { isOwnerPage } from "@/lib/page-context";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,9 @@ export default async function LoginPage({
   if (await isOwnerPage()) redirect(next);
   const { google, ownerPassword } = env();
   const error = typeof sp.error === "string" ? (GOOGLE_ERRORS[sp.error] ?? null) : null;
+  // Someone pressed Connect in the Spool app and landed on a site that isn't theirs.
+  const fromApp = next.startsWith("/connect");
+  const repo = fromApp ? await getRepoInfo() : null;
   return (
     <main className="center">
       <div className="panel card">
@@ -37,6 +41,21 @@ export default async function LoginPage({
         </p>
         <h1>Sign in</h1>
         <p className="muted">Your recordings and who watched them.</p>
+        {fromApp && (
+          <div className="login-app-note small">
+            <p>
+              <b>Not your site?</b> This page is for the person who runs it. To share your own recordings as links,
+              set up your own share site: it&apos;s free and takes about half an hour. Then type its address in the Spool
+              app under Settings → Advanced.
+            </p>
+            <p>
+              <a href={`${repo?.url ?? "https://github.com/mcvalosborne/spool"}/blob/main/docs/self-hosting.md`}>
+                Set up your own share site →
+              </a>
+            </p>
+            <p className="muted">Recording, editing and exporting work without one.</p>
+          </div>
+        )}
         <LoginForm next={next} google={!!google} password={ownerPassword.length > 0} error={error} />
       </div>
     </main>

@@ -46,10 +46,19 @@ struct SettingsView: View {
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text("Connect Spool to \(siteHost) to share recordings as links. Your browser opens so you can sign in and approve this Mac.")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Theme.muted)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if serverURL.isEmpty && ConnectModel.defaultServer.isEmpty {
+                        Text("Share links come from a share site you run yourself. It's free and takes about half an hour to set up. Type its address below, then press Connect. Recording, editing and exporting work without one.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Link("How to set up your share site →", destination: URL(string: "https://github.com/mcvalosborne/spool/blob/main/docs/self-hosting.md")!)
+                            .font(.system(size: 12, weight: .medium))
+                    } else {
+                        Text("Connect Spool to \(siteHost) to share recordings as links. Your browser opens so you can sign in and approve this Mac.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     HStack(spacing: 10) {
                         Button(connect.status == .waiting ? "Waiting for the browser…" : "Connect to \(siteHost)") {
                             connect.start(server: serverURL)

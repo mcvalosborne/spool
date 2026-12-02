@@ -91,7 +91,7 @@ private struct EditorBody: View {
             Button("Open Settings") { openSettings() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Share links are hosted on your own site. Add its address and upload token in Settings, then try again.")
+            Text("Share links are hosted on a share site you run yourself (free, about half an hour to set up). Add its address in Settings and press Connect, then try again. You can still export the video as a file.")
         }
     }
 

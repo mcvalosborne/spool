@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CheckIcon, CopyIcon, DownloadIcon, RecordIcon } from "@/components/icons";
+import { canAddCamera, composeCamera } from "@/lib/camera-compose";
 import { sendJson } from "@/lib/client";
 
 type Phase = "setup" | "recording" | "review" | "uploading" | "done";
@@ -94,6 +95,10 @@ export function BrowserRecorder({ folders, folder: startFolder, maxBytes }: { fo
   const [title, setTitle] = useState("");
   const [folder, setFolder] = useState(startFolder);
   const [useMic, setUseMic] = useState(true);
+  const [useCamera, setUseCamera] = useState(true);
+  const cameraOk = useSyncExternalStore(noSubscribe, canAddCamera, () => false);
+  const live = useRef<HTMLVideoElement | null>(null);
+  const [liveStream, setLiveStream] = useState<MediaStream | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [take, setTake] = useState<Take | null>(null);
   const [progress, setProgress] = useState(0);
@@ -111,6 +116,10 @@ export function BrowserRecorder({ folders, folder: startFolder, maxBytes }: { fo
   const preview = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => () => cleanup.current(), []);
+
+  useEffect(() => {
+    if (live.current) live.current.srcObject = liveStream;
+  }, [liveStream]);
 
   // Warn before leaving mid-recording or mid-upload.
   useEffect(() => {
@@ -139,7 +148,29 @@ export function BrowserRecorder({ folders, folder: startFolder, maxBytes }: { fo
       }
     }
 
-    const video = display.getVideoTracks()[0]!;
+    let cam: MediaStream | null = null;
+    if (useCamera && cameraOk) {
+      try {
+        cam = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+        });
+      } catch {
+        setNotice("The browser blocked the camera, so this recording has no camera bubble.");
+      }
+    }
+
+    const screenTrack = display.getVideoTracks()[0]!;
+    let composed: ReturnType<typeof composeCamera> | null = null;
+    if (cam) {
+      try {
+        composed = composeCamera(screenTrack, cam.getVideoTracks()[0]!);
+      } catch {
+        cam.getTracks().forEach((t) => t.stop());
+        cam = null;
+        setNotice("This browser couldn't add the camera, so this recording is the screen only.");
+      }
+    }
+    const video = composed?.track ?? screenTrack;
     const audio = [...display.getAudioTracks(), ...(mic?.getAudioTracks() ?? [])];
     let context: AudioContext | null = null;
     const tracks: MediaStreamTrack[] = [video];
@@ -160,10 +191,12 @@ export function BrowserRecorder({ folders, folder: startFolder, maxBytes }: { fo
     } catch {
       display.getTracks().forEach((t) => t.stop());
       mic?.getTracks().forEach((t) => t.stop());
+      cam?.getTracks().forEach((t) => t.stop());
+      composed?.stop();
       return setError("This browser can't record video. Try Chrome, Edge or Safari.");
     }
 
-    const { width = 1920, height = 1080 } = video.getSettings();
+    const { width = 1920, height = 1080 } = composed ? { width: composed.width, height: composed.height } : screenTrack.getSettings();
     const chunks: Blob[] = [];
     const started = performance.now();
     const timer = window.setInterval(() => setElapsed((performance.now() - started) / 1000), 250);
@@ -172,6 +205,9 @@ export function BrowserRecorder({ folders, folder: startFolder, maxBytes }: { fo
       window.clearInterval(timer);
       display.getTracks().forEach((t) => t.stop());
       mic?.getTracks().forEach((t) => t.stop());
+      cam?.getTracks().forEach((t) => t.stop());
+      composed?.stop();
+      setLiveStream(null);
       void context?.close();
     };
 
@@ -192,11 +228,12 @@ export function BrowserRecorder({ folders, folder: startFolder, maxBytes }: { fo
       setPhase("review");
     };
     // The browser's own "Stop sharing" bar ends the recording too.
-    video.addEventListener("ended", () => {
+    screenTrack.addEventListener("ended", () => {
       if (rec.state !== "inactive") rec.stop();
     });
 
     recorder.current = rec;
+    if (composed) setLiveStream(new MediaStream([composed.track]));
     setElapsed(0);
     rec.start(1000);
     setPhase("recording");
@@ -361,10 +398,20 @@ export function BrowserRecorder({ folders, folder: startFolder, maxBytes }: { fo
             </select>
           </div>
           {phase === "setup" && (
-            <label className="row small">
-              <input type="checkbox" checked={useMic} onChange={(e) => setUseMic(e.target.checked)} />
-              Record my microphone
-            </label>
+            <>
+              <label className="row small">
+                <input type="checkbox" checked={useMic} onChange={(e) => setUseMic(e.target.checked)} />
+                Record my microphone
+              </label>
+              {cameraOk ? (
+                <label className="row small">
+                  <input type="checkbox" checked={useCamera} onChange={(e) => setUseCamera(e.target.checked)} />
+                  Show my camera in a bubble (bottom left)
+                </label>
+              ) : (
+                <p className="small muted">The camera bubble works in Chrome and Edge.</p>
+              )}
+            </>
           )}
         </div>
       )}
@@ -407,6 +454,7 @@ export function BrowserRecorder({ folders, folder: startFolder, maxBytes }: { fo
           <span className="num rec-clock" aria-live="off">
             {clock(elapsed)}
           </span>
+          {liveStream && <video ref={live} className="rec-live-preview" autoPlay muted playsInline aria-label="What's being recorded" />}
           <span className="muted small">Recording. Switch to what you want to show.</span>
           <button type="button" className="btn btn-primary" onClick={stop}>
             Stop

@@ -42,6 +42,8 @@ interface Props {
   transcriber?: string | null;
   /** A transcript is being made on the server right now. */
   transcribing?: boolean;
+  /** New themes the AI spotted in this video, waiting to become tags. */
+  ideas?: Array<{ id: string; name: string; description: string }>;
 }
 
 /**
@@ -62,6 +64,7 @@ export function OwnerPreview({
   aiReady,
   transcriber = null,
   transcribing = false,
+  ideas = [],
 }: Props) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -78,6 +81,29 @@ export function OwnerPreview({
   const [aiMsg, setAiMsg] = useState<{ ok: boolean; text: string } | null>(
     null,
   );
+
+  const [ideaBusy, setIdeaBusy] = useState<string | null>(null);
+  const [ideaMsg, setIdeaMsg] = useState<string | null>(null);
+
+  async function idea(pid: string, action: "add" | "dismiss", name: string) {
+    setIdeaBusy(pid);
+    setIdeaMsg(null);
+    const res = await sendJson<{ tagging?: boolean }>("POST", `/api/owner/proposals/${pid}`, { action });
+    setIdeaBusy(null);
+    if (!res.ok) return setIdeaMsg(res.message);
+    if (action === "add") {
+      setIdeaMsg(
+        res.data.tagging
+          ? `Added "${name}" to your tags. Finding its moments in this video now; they show up here in under a minute.`
+          : `Added "${name}" to your tags.`,
+      );
+      if (res.data.tagging) {
+        // Tagging starts 15 seconds after the last add, then takes a little while.
+        [30_000, 60_000, 90_000].forEach((ms) => window.setTimeout(() => router.refresh(), ms));
+      }
+    }
+    router.refresh();
+  }
 
   const [making, setMaking] = useState(transcribing);
   const [makeMsg, setMakeMsg] = useState<{ ok: boolean; text: string } | null>(
@@ -141,11 +167,15 @@ export function OwnerPreview({
     const { added, proposed = 0 } = res.data;
     const parts = [
       added ? `${added} suggested ${added === 1 ? "moment" : "moments"} to review below` : "",
-      proposed ? `${proposed} new tag ${proposed === 1 ? "idea" : "ideas"} on the Tags page` : "",
+      proposed ? `${proposed} new ${proposed === 1 ? "theme" : "themes"} spotted, shown under Tagged moments` : "",
     ].filter(Boolean);
     setAiMsg({
       ok: true,
-      text: parts.length ? `Done: ${parts.join(", ")}.` : "Done. Nothing new matched your tags.",
+      text: parts.length
+        ? `Done: ${parts.join(", ")}.`
+        : ideas.length
+          ? `Done. No new moments for your tags. ${ideas.length} new ${ideas.length === 1 ? "theme" : "themes"} spotted in this video ${ideas.length === 1 ? "is" : "are"} waiting under Tagged moments.`
+          : "Done. Nothing new matched your tags.",
     });
     router.refresh();
   }
@@ -248,6 +278,9 @@ export function OwnerPreview({
 
   const portrait = height > width;
   const sorted = [...snippets].sort((a, b) => a.startSec - b.startSec);
+  // Themes in the order they first come up in the video.
+  const themeOrder = [...new Set(sorted.map((x) => x.tagId))];
+
   const toReview = snippets.filter((s) => s.status === "suggested").length;
 
   return (
@@ -496,7 +529,7 @@ export function OwnerPreview({
         }
       </div>
 
-      {(snippets.length > 0 || error) && (
+      {(snippets.length > 0 || error || ideas.length > 0) && (
         <section className="section" id="tags" aria-labelledby="tags-h">
           <div className="section-head">
             <h2 id="tags-h">Tagged moments</h2>
@@ -522,6 +555,42 @@ export function OwnerPreview({
               </div>
             )}
           </div>
+          {ideas.length > 0 && (
+            <div className="panel theme-ideas">
+              <p className="theme-ideas-head">
+                <b>New themes spotted in this video.</b>{" "}
+                <span className="muted">Add one to your tags and Spool marks where it comes up here and in other videos.</span>
+              </p>
+              <ul>
+                {ideas.map((p) => (
+                  <li key={p.id}>
+                    <div>
+                      <b>{p.name}</b>
+                      {p.description && <span className="muted"> · {p.description}</span>}
+                    </div>
+                    <div className="row">
+                      <button type="button" className="btn btn-sm" disabled={ideaBusy !== null} onClick={() => void idea(p.id, "add", p.name)}>
+                        Add tag
+                      </button>
+                      <button type="button" className="link-btn small" disabled={ideaBusy !== null} onClick={() => void idea(p.id, "dismiss", p.name)}>
+                        Dismiss
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {ideaMsg && (
+                <p className="small muted" role="status">
+                  {ideaMsg}
+                </p>
+              )}
+            </div>
+          )}
+          {ideas.length === 0 && ideaMsg && (
+            <p className="small muted" role="status">
+              {ideaMsg}
+            </p>
+          )}
           <div className="topic-summary" aria-label="Topics in this video">
             {[...new Set(sorted.map((x) => x.tagId))].map((tid) => {
               const t = tagById.get(tid);
@@ -552,71 +621,101 @@ export function OwnerPreview({
               {error}
             </p>
           )}
-          <ul className="panel moment-list">
-            {sorted.map((s) => {
-              const t = tagById.get(s.tagId);
+          <div className="theme-groups">
+            {themeOrder.map((tid) => {
+              const t = tagById.get(tid);
+              const mine = sorted.filter((x) => x.tagId === tid);
+              const pending = mine.filter((x) => x.status === "suggested").length;
               return (
-                <li
-                  key={s.id}
-                  className={
-                    s.status === "suggested" ? "is-suggested" : undefined
-                  }
+                <section
+                  key={tid}
+                  className="panel theme-group"
+                  style={{ ["--tag" as string]: t?.color ?? "#8b8f98" }}
+                  aria-label={t?.name ?? "Tag"}
                 >
-                  <button
-                    type="button"
-                    className="num moment-time link-btn"
-                    onClick={() => seek(s.startSec)}
-                  >
-                    {formatDuration(s.startSec)}
-                  </button>
-                  <div>
-                    <p className="moment-quote">
-                      &ldquo;{s.quote || "…"}&rdquo;
-                    </p>
-                    <p className="small muted">
-                      <span
-                        className="tag-chip"
-                        style={{ ["--tag" as string]: t?.color ?? "#8b8f98" }}
-                      >
-                        {t?.name ?? "Tag"}
-                      </span>
-                      {s.source === "ai" &&
-                        (s.status === "suggested"
-                          ? " · suggested by AI"
-                          : " · tagged by AI")}
-                      {s.note && ` · ${s.note}`}
-                    </p>
-                  </div>
-                  <div className="row moment-actions">
-                    {s.status === "suggested" && (
+                  <div className="theme-head">
+                    <h3>
+                      <span className="theme-dot" aria-hidden="true" />
+                      {t?.name ?? "Tag"}
+                    </h3>
+                    <span className="small muted num">
+                      {mine.length} {mine.length === 1 ? "moment" : "moments"}
+                      {pending > 0 && <span className="topic-pending"> · {pending} to review</span>}
+                    </span>
+                    {pending > 1 && (
                       <button
                         type="button"
                         className="btn btn-sm"
                         disabled={busy}
-                        onClick={() =>
-                          void act("PATCH", `/api/owner/snippets/${s.id}`, {
-                            status: "accepted",
-                          })
-                        }
+                        onClick={() => void act("POST", `/api/owner/videos/${id}/snippets/accept`, { tagId: tid })}
                       >
-                        Accept
+                        Accept {pending}
                       </button>
                     )}
-                    <button
-                      type="button"
-                      className="link-btn small"
-                      disabled={busy}
-                      onClick={() =>
-                        void act("DELETE", `/api/owner/snippets/${s.id}`)
-                      }
-                    >
-                      {s.status === "suggested" ? "Reject" : "Remove"}
-                    </button>
                   </div>
-                </li>
+                  <ul className="moment-list">
+                    {mine.map((s) => (
+                      <li key={s.id} className={s.status === "suggested" ? "is-suggested" : undefined}>
+                        <button type="button" className="num moment-time link-btn" onClick={() => seek(s.startSec)}>
+                          {formatDuration(s.startSec)}
+                        </button>
+                        <div>
+                          <p className="moment-quote">&ldquo;{s.quote || "…"}&rdquo;</p>
+                          {(s.note || s.source === "ai") && (
+                            <p className="small muted">
+                              {s.source === "ai" && (s.status === "suggested" ? "Suggested by AI" : "Tagged by AI")}
+                              {s.note && `${s.source === "ai" ? " · " : ""}${s.note}`}
+                            </p>
+                          )}
+                        </div>
+                        <div className="row moment-actions">
+                          {s.status === "suggested" && (
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              disabled={busy}
+                              onClick={() => void act("PATCH", `/api/owner/snippets/${s.id}`, { status: "accepted" })}
+                            >
+                              Accept
+                            </button>
+                          )}
+                          {tags.length > 1 && (
+                            <select
+                              className="input moment-move"
+                              aria-label="Move to another tag"
+                              value=""
+                              disabled={busy}
+                              onChange={(e) =>
+                                e.target.value &&
+                                void act("PATCH", `/api/owner/snippets/${s.id}`, { tagId: e.target.value, status: "accepted" })
+                              }
+                            >
+                              <option value="">Move to…</option>
+                              {tags
+                                .filter((x) => x.id !== s.tagId)
+                                .map((x) => (
+                                  <option key={x.id} value={x.id}>
+                                    {x.name}
+                                  </option>
+                                ))}
+                            </select>
+                          )}
+                          <button
+                            type="button"
+                            className="link-btn small"
+                            disabled={busy}
+                            onClick={() => void act("DELETE", `/api/owner/snippets/${s.id}`)}
+                          >
+                            {s.status === "suggested" ? "Reject" : "Remove"}
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               );
             })}
-          </ul>
+          </div>
         </section>
       )}
     </>

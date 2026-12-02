@@ -33,7 +33,11 @@ export default async function TagsPage({
 
   const title = new Map(videos.map((v) => [v.id, v.title]));
   const count = new Map(matrix.map((m) => [`${m.videoId}:${m.tagId}`, m.count]));
-  const tagged = videos.filter((v) => tags.some((t) => count.has(`${v.id}:${t.id}`)));
+  const pending = new Map(matrix.map((m) => [`${m.videoId}:${m.tagId}`, m.pending]));
+  const tagged = videos.filter((v) =>
+    tags.some((t) => (count.get(`${v.id}:${t.id}`) ?? 0) + (pending.get(`${v.id}:${t.id}`) ?? 0) > 0),
+  );
+  const toReview = matrix.reduce((n, m) => n + m.pending, 0);
   const max = Math.max(1, ...matrix.map((m) => m.count));
 
   return (
@@ -76,6 +80,11 @@ export default async function TagsPage({
         <section className="section" aria-labelledby="grid-h">
           <div className="section-head">
             <h2 id="grid-h">Where tags come up</h2>
+            {toReview > 0 && (
+              <span className="small muted">
+                <span className="cell-pending-key">+N</span> = suggested moments waiting on that video&apos;s page
+              </span>
+            )}
           </div>
           <div className="panel tag-grid-wrap">
             <table className="tag-grid">
@@ -100,9 +109,14 @@ export default async function TagsPage({
                     </th>
                     {tags.map((t) => {
                       const n = count.get(`${v.id}:${t.id}`) ?? 0;
+                      const wait = pending.get(`${v.id}:${t.id}`) ?? 0;
                       return (
                         <td key={t.id}>
-                          {n > 0 ? (
+                          {n === 0 && wait > 0 ? (
+                            <Link href={`/dashboard/${v.id}#tags`} className="cell cell-pending num" title={`${wait} to review`}>
+                              +{wait}
+                            </Link>
+                          ) : n > 0 ? (
                             <span
                               className="cell num"
                               style={{ background: `color-mix(in srgb, ${t.color} ${Math.round(25 + (n / max) * 65)}%, transparent)` }}
