@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { marked } from "marked";
+import { Marked } from "marked";
 
 /**
  * Blog posts are Markdown files in content/blog with a small front matter block:
@@ -68,9 +68,58 @@ export function getPost(slug: string): Post | null {
   return publishedPosts().find((p) => p.slug === slug) ?? null;
 }
 
-/** Posts are written in this repository, so their HTML is trusted. */
+export interface Heading {
+  id: string;
+  text: string;
+  depth: 2 | 3;
+}
+
+export function slugify(text: string): string {
+  return (
+    text
+      .toLowerCase()
+      .replace(/&[a-z]+;|&#\d+;/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "section"
+  );
+}
+
+/**
+ * Posts are written in this repository, so their HTML is trusted.
+ * Section headings get ids, and the h2/h3 list comes back for the contents menu.
+ */
+export function renderPost(post: Post): { html: string; toc: Heading[] } {
+  const toc: Heading[] = [];
+  const used = new Map<string, number>();
+  const md = new Marked({ gfm: true });
+  md.use({
+    renderer: {
+      heading({ tokens, depth }) {
+        const inner = this.parser.parseInline(tokens);
+        const text = inner.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+        const base = slugify(text);
+        const n = used.get(base) ?? 0;
+        used.set(base, n + 1);
+        const id = n ? `${base}-${n + 1}` : base;
+        if (depth === 2 || depth === 3) toc.push({ id, text, depth });
+        return `<h${depth} id="${id}">${inner}</h${depth}>\n`;
+      },
+      // Links leave the post in a new tab, so readers keep their place. Jumps within the post stay put.
+      link({ href, title, tokens }) {
+        const inner = this.parser.parseInline(tokens);
+        const t = title ? ` title="${title.replace(/"/g, "&quot;")}"` : "";
+        const h = href.replace(/"/g, "%22");
+        if (h.startsWith("#")) return `<a href="${h}"${t}>${inner}</a>`;
+        return `<a href="${h}"${t} target="_blank" rel="noopener">${inner}</a>`;
+      },
+    },
+  });
+  const html = md.parse(post.markdown, { async: false }) as string;
+  return { html, toc };
+}
+
 export function postHtml(post: Post): string {
-  return marked.parse(post.markdown, { async: false, gfm: true }) as string;
+  return renderPost(post).html;
 }
 
 export function formatPostDate(date: string): string {

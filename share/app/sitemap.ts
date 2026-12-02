@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { publishedPosts } from "@/lib/blog";
+import { COMPARISONS } from "@/lib/marketing";
 import { seoDescription } from "@/lib/seo";
 import { listPublicVideos } from "@/lib/videos";
 
@@ -37,6 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   return [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
+    ...COMPARISONS.map((c) => ({ url: `${base}/vs/${c.slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     ...(posts.length ? [{ url: `${base}/blog`, changeFrequency: "weekly" as const, priority: 0.7 }] : []),
     ...posts.map((p) => ({ url: `${base}/blog/${p.slug}`, lastModified: p.date, priority: 0.6 })),
     ...videos,

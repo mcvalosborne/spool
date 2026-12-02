@@ -5,7 +5,16 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const grotesk = Space_Grotesk({ subsets: ["latin"], weight: ["600"], variable: "--font-grotesk", display: "swap" });
 
+function siteUrl(): URL {
+  try {
+    return new URL((process.env.PUBLIC_BASE_URL ?? "").trim() || "https://spool.cam");
+  } catch {
+    return new URL("https://spool.cam");
+  }
+}
+
 export const metadata: Metadata = {
+  metadataBase: siteUrl(),
   title: "Spool",
   robots: { index: false, follow: false },
 };

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { CompareTable } from "@/components/compare-table";
 import { SpoolMark } from "@/components/icons";
 import { DownloadButton, SiteHeader } from "@/components/site-header";
 import { LandingTabs, type LandingTab } from "@/components/landing-tabs";
@@ -9,6 +10,7 @@ import { BrandHome } from "@/components/brand-home";
 import { getBrand, isBranded } from "@/lib/brand";
 import { env } from "@/lib/env";
 import { getRepoInfo } from "@/lib/github";
+import { COMPARE_NOTE, COMPARISONS, FAQ } from "@/lib/marketing";
 import { isOwnerPage } from "@/lib/page-context";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +20,14 @@ const LANDING: Metadata = {
   description:
     "A Mac app for polished screen recordings: automatic zooms, backgrounds, a movable camera bubble, transcript editing, and share links that show who watched.",
   robots: { index: true, follow: true },
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Spool · Screen recordings that look edited",
+    description: "A free Mac recorder with automatic zooms, and share links on your own domain that show who watched.",
+    type: "website",
+    images: [{ url: "/landing/hero.jpg", width: 1920, height: 1080, alt: "A screen recording made with Spool" }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -118,32 +128,34 @@ function Point({
   );
 }
 
-const COMPARE_COLS = ["Auto zooms", "Viewer analytics", "Your domain", "Per month"];
-
-/** Checked against each vendor's pricing page; keep COMPARE_NOTE's date current. */
-const COMPARE: { name: string; us?: boolean; cells: (boolean | string)[] }[] = [
-  { name: "Screen Studio", cells: [true, "Basic", "screen.studio links", "$29"] },
-  { name: "Loom Business", cells: [false, true, false, "$18 per creator"] },
-  { name: "Cap Pro", cells: [true, true, true, "$12 per creator"] },
-  { name: "Spool", us: true, cells: [true, true, true, "$0"] },
-];
-
-const COMPARE_NOTE = "Prices from each app's pricing page, December 2026. Spool's share site runs on your own hosting.";
-
-function Tick() {
-  return (
-    <svg className="lp-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Yes">
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
+function publicOrigin(): string {
+  return (env().publicBaseUrl ?? "https://spool.cam").replace(/\/+$/, "");
 }
 
-function Dash() {
-  return (
-    <span className="lp-dash" role="img" aria-label="No">
-      –
-    </span>
-  );
+/** SoftwareApplication and FAQPage structured data for the landing page. `<` is escaped for the script tag. */
+function structuredData(origin: string): string {
+  const data = [
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: "Spool",
+      url: `${origin}/`,
+      downloadUrl: `${origin}/download`,
+      applicationCategory: "MultimediaApplication",
+      operatingSystem: "macOS 15 or later",
+      description: LANDING.description,
+      license: "https://opensource.org/licenses/MIT",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      image: `${origin}/landing/hero.jpg`,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    },
+  ];
+  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
 export default async function Home() {
@@ -159,6 +171,11 @@ export default async function Home() {
   return (
     <div className="lp">
       <SiteHeader home account={account} />
+      <script
+        type="application/ld+json"
+        // Facts for search engines and AI assistants; the FAQ text matches the visible section.
+        dangerouslySetInnerHTML={{ __html: structuredData(publicOrigin()) }}
+      />
 
       <main>
         <section className="lp-hero">
@@ -200,32 +217,7 @@ export default async function Home() {
             Most teams pay for a polished recorder and a separate sharing tool.
             Spool does both.
           </p>
-          <div className="lp-compare-wrap">
-            <table className="lp-compare">
-              <thead>
-                <tr>
-                  <th scope="col">
-                    <span className="sr-only">App</span>
-                  </th>
-                  {COMPARE_COLS.map((c) => (
-                    <th key={c} scope="col">
-                      {c}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {COMPARE.map((row) => (
-                  <tr key={row.name} className={row.us ? "lp-compare-us" : undefined}>
-                    <th scope="row">{row.name}</th>
-                    {row.cells.map((c, i) => (
-                      <td key={i}>{c === true ? <Tick /> : c === false ? <Dash /> : c}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <CompareTable />
           <p className="lp-fine lp-compare-note">{COMPARE_NOTE}</p>
         </section>
 
@@ -490,6 +482,28 @@ export default async function Home() {
               Links are hosted on a site you control.
             </Point>
           </div>
+        </section>
+
+        <section className="lp-section lp-faq" id="faq">
+          <p className="lp-eyebrow">Questions</p>
+          <h2>Good to know.</h2>
+          <dl className="lp-faq-list">
+            {FAQ.map((f) => (
+              <div key={f.q}>
+                <dt>{f.q}</dt>
+                <dd>{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="lp-fine">
+            Compare in detail:{" "}
+            {COMPARISONS.map((c, i) => (
+              <span key={c.slug}>
+                {i > 0 && " · "}
+                <Link href={`/vs/${c.slug}`}>{c.title}</Link>
+              </span>
+            ))}
+          </p>
         </section>
 
         <section className="lp-final">

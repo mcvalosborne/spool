@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-labelledby="t d" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif">
+  <title id="t">How a self-hosted Spool setup fits together</title>
+  <desc id="d">The Spool Mac app uploads recordings to your share site on Vercel. The share site keeps details and viewing data in Neon, stores video files in Cloudflare R2 and sends email through Resend. Viewers open links on your domain; the video streams straight from R2. AssemblyAI and Claude are optional, for transcripts and tags.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#8f939a"/>
+    </marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#ff6a3d"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="18" fill="#0e0f11"/>
+
+  <!-- Mac -->
+  <g>
+    <rect x="40" y="200" width="200" height="110" rx="14" fill="#17181b" stroke="#363940"/>
+    <text x="140" y="240" text-anchor="middle" fill="#ecedee" font-size="17" font-weight="600">Your Mac</text>
+    <text x="140" y="264" text-anchor="middle" fill="#a4a7ad" font-size="13">Spool app: record,</text>
+    <text x="140" y="282" text-anchor="middle" fill="#a4a7ad" font-size="13">edit, upload</text>
+  </g>
+
+  <!-- Share site -->
+  <g>
+    <rect x="360" y="180" width="240" height="150" rx="14" fill="#1d1f23" stroke="#ff6a3d" stroke-width="2"/>
+    <text x="480" y="222" text-anchor="middle" fill="#ecedee" font-size="18" font-weight="600">Share site</text>
+    <text x="480" y="246" text-anchor="middle" fill="#ffb59c" font-size="13">videos.yourcompany.com</text>
+    <text x="480" y="276" text-anchor="middle" fill="#a4a7ad" font-size="13">Hosted on Vercel</text>
+    <text x="480" y="296" text-anchor="middle" fill="#a4a7ad" font-size="13">Dashboard, links, analytics</text>
+  </g>
+
+  <!-- Services -->
+  <g>
+    <rect x="720" y="40" width="200" height="80" rx="12" fill="#17181b" stroke="#363940"/>
+    <text x="820" y="74" text-anchor="middle" fill="#ecedee" font-size="15" font-weight="600">Neon</text>
+    <text x="820" y="96" text-anchor="middle" fill="#a4a7ad" font-size="12.5">Postgres: details, views</text>
+  </g>
+  <g>
+    <rect x="720" y="390" width="200" height="80" rx="12" fill="#17181b" stroke="#363940"/>
+    <text x="820" y="424" text-anchor="middle" fill="#ecedee" font-size="15" font-weight="600">Cloudflare R2</text>
+    <text x="820" y="446" text-anchor="middle" fill="#a4a7ad" font-size="12.5">Video files, no viewing fees</text>
+  </g>
+  <g>
+    <rect x="720" y="215" width="200" height="80" rx="12" fill="#17181b" stroke="#363940"/>
+    <text x="820" y="249" text-anchor="middle" fill="#ecedee" font-size="15" font-weight="600">Resend</text>
+    <text x="820" y="271" text-anchor="middle" fill="#a4a7ad" font-size="12.5">Email: alerts, sign-in codes</text>
+  </g>
+
+  <!-- Viewers -->
+  <g>
+    <rect x="360" y="410" width="240" height="70" rx="12" fill="#17181b" stroke="#363940"/>
+    <text x="480" y="441" text-anchor="middle" fill="#ecedee" font-size="15" font-weight="600">Viewers</text>
+    <text x="480" y="463" text-anchor="middle" fill="#a4a7ad" font-size="12.5">Any browser, no account</text>
+  </g>
+
+  <!-- Optional -->
+  <g>
+    <rect x="360" y="40" width="240" height="70" rx="12" fill="#17181b" stroke="#363940" stroke-dasharray="5 5"/>
+    <text x="480" y="70" text-anchor="middle" fill="#ecedee" font-size="14" font-weight="600">Optional: AssemblyAI, Claude</text>
+    <text x="480" y="92" text-anchor="middle" fill="#a4a7ad" font-size="12.5">Transcripts and tags, your keys</text>
+  </g>
+
+  <!-- Arrows -->
+  <path d="M240 255 H352" stroke="#ff6a3d" stroke-width="2.5" fill="none" marker-end="url(#o)"/>
+  <text x="296" y="244" text-anchor="middle" fill="#ffb59c" font-size="12">upload</text>
+  <path d="M600 220 C660 200 660 90 712 82" stroke="#8f939a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M600 255 H712" stroke="#8f939a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M600 300 C660 320 660 410 712 418" stroke="#8f939a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M480 404 V338" stroke="#8f939a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="492" y="376" fill="#a4a7ad" font-size="12">opens your link</text>
+  <path d="M714 452 H608" stroke="#ff6a3d" stroke-width="2" fill="none" stroke-dasharray="6 5" marker-end="url(#o)"/>
+  <text x="662" y="490" text-anchor="middle" fill="#ffb59c" font-size="12">video streams</text>
+  <text x="662" y="505" text-anchor="middle" fill="#ffb59c" font-size="12">from R2</text>
+  <path d="M480 172 V118" stroke="#8f939a" stroke-width="2" fill="none" stroke-dasharray="4 4" marker-end="url(#a)"/>
+</svg>
