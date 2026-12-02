@@ -210,6 +210,21 @@ struct SettingsView: View {
                         .textSelection(.enabled)
                 }
             }
+
+            Divider().overlay(Theme.hairline)
+
+            VStack(alignment: .leading, spacing: 8) {
+                SectionHeader(title: "Chip in")
+                HStack(alignment: .top) {
+                    Text("Spool is free. If it saves you a subscription, you can pay what you like.")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button("Chip in…") { ChipIn.open() }
+                        .buttonStyle(SecondaryButtonStyle())
+                }
+            }
         }
         .padding(24)
         .frame(width: 520)

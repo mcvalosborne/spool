@@ -17,6 +17,7 @@ enum DebugSnapshot {
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             let app = AppModel.shared
             app.reload()
+            ChipInCard.forceShow = true
             // SPOOL_SNAPSHOT_LIBRARY=shared shows the library's Shared links instead of opening the editor.
             let libraryView = ProcessInfo.processInfo.environment["SPOOL_SNAPSHOT_LIBRARY"]
             if libraryView == "shared" {

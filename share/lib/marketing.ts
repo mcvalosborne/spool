@@ -5,10 +5,28 @@
 
 export const CHECKED = "December 2026";
 
-export const COMPARE_COLS = ["Auto zooms", "Viewer analytics", "Your domain", "Per month"];
+/**
+ * Pay-what-you-want Stripe page for supporting Spool. spool.cam/tip forwards here, and the Mac app
+ * links to spool.cam/tip, so this can change without an app release. Empty hides every "Chip in".
+ */
+export const TIP_URL = "https://buy.stripe.com/7sY28tdwPfRJ0Psef8asg00";
 
-export const COMPARE: { name: string; us?: boolean; cells: (boolean | string)[] }[] = [
-  { name: "Screen Studio", cells: [true, "Basic", "screen.studio links", "$29"] },
+export const COMPARE_COLS = [
+  "Auto zooms",
+  "Viewer analytics",
+  "Your domain",
+  "Per month",
+];
+
+export const COMPARE: {
+  name: string;
+  us?: boolean;
+  cells: (boolean | string)[];
+}[] = [
+  {
+    name: "Screen Studio",
+    cells: [true, "Basic", "screen.studio links", "$29"],
+  },
   { name: "Loom Business", cells: [false, true, false, "$18 per creator"] },
   { name: "Cap Pro", cells: [true, true, true, "$12 per creator"] },
   { name: "Spool", us: true, cells: [true, true, true, "$0"] },
@@ -69,17 +87,26 @@ export const COMPARISONS: Comparison[] = [
     slug: "loom",
     name: "Loom",
     title: "Spool vs Loom",
-    description: "A free Mac recorder with automatic zooms and links on your own domain, compared with Loom's hosted video messaging.",
+    description:
+      "A free Mac recorder with automatic zooms and links on your own domain, compared with Loom's hosted video messaging.",
     summary:
       "Loom is hosted video messaging: install, record, send. Spool is a free Mac app that makes recordings look edited, then shares them from a site you own, with the viewer data on your domain.",
     rows: [
-      ["Price", "$18 per creator a month (Business)", "Free app; you pay your own hosting"],
+      [
+        "Price",
+        "$18 per creator a month (Business)",
+        "Free app; you pay your own hosting",
+      ],
       ["Automatic zooms on clicks", "No", "Yes"],
       ["Edit by deleting words", "Yes", "Yes, on your Mac"],
       ["Who watched and where they stopped", "Yes", "Yes"],
       ["Links on your own domain", "No", "Yes"],
       ["Your logo and colours on share pages", "Paid plans", "Yes"],
-      ["Works on Windows, in Chrome and on phones", "Yes", "Mac app; browser recording on any computer"],
+      [
+        "Works on Windows, in Chrome and on phones",
+        "Yes",
+        "Mac app; browser recording on any computer",
+      ],
       ["Set-up", "None", "About half an hour for the share site"],
     ],
     them: [
@@ -97,16 +124,25 @@ export const COMPARISONS: Comparison[] = [
     slug: "screen-studio",
     name: "Screen Studio",
     title: "Spool vs Screen Studio",
-    description: "Two Mac recorders with automatic zooms. Spool is free and adds a share site you own with viewer analytics.",
+    description:
+      "Two Mac recorders with automatic zooms. Spool is free and adds a share site you own with viewer analytics.",
     summary:
       "Both make Mac screen recordings look edited, with zooms that follow your clicks. Screen Studio is a paid app with its own links. Spool is free and open source, and shares from a site you own that shows who watched.",
     rows: [
-      ["Price", "$29 a month on monthly billing", "Free app; you pay your own hosting"],
+      [
+        "Price",
+        "$29 a month on monthly billing",
+        "Free app; you pay your own hosting",
+      ],
       ["Automatic zooms on clicks", "Yes", "Yes"],
       ["Backgrounds, camera bubble, shapes", "Yes", "Yes"],
       ["Edit by deleting words", "Not checked", "Yes, on your Mac"],
       ["Share links", "screen.studio links", "Your own domain"],
-      ["Viewer analytics", "Basic", "Who watched, where they stopped, comments, clicks"],
+      [
+        "Viewer analytics",
+        "Basic",
+        "Who watched, where they stopped, comments, clicks",
+      ],
       ["Open source", "No", "Yes, MIT licence"],
       ["Set-up", "None", "About half an hour for the share site"],
     ],
@@ -138,7 +174,7 @@ Spool has two parts: a Mac app (macOS 15 or later) and a share site (Next.js) th
 - Sharing: links come from your own domain, with your logo and colours if you like.
 - Viewer data: views, who watched (with an email gate), how far each person got, drop-off, comments at a moment, call-to-action clicks.
 - Download: ${origin}/download
-- Source and docs: ${repoUrl}
+- Source and docs: ${repoUrl}${TIP_URL ? `\n- Support: optional pay-what-you-want at ${origin}/tip. Nothing is locked behind it.` : ""}
 
 ## Compared with other tools (prices checked ${CHECKED})
 

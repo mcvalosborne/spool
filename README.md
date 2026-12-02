@@ -97,6 +97,10 @@ A build from source leaves in-app updates off and asks for your share site's add
 
 `design/` holds the original mockups.
 
+## Support it
+
+Spool is free. If it saves you a subscription, you can [chip in what you like](https://spool.cam/tip).
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).

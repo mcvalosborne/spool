@@ -10,7 +10,8 @@ import { BrandHome } from "@/components/brand-home";
 import { getBrand, isBranded } from "@/lib/brand";
 import { env } from "@/lib/env";
 import { getRepoInfo } from "@/lib/github";
-import { COMPARE_NOTE, COMPARISONS, FAQ } from "@/lib/marketing";
+import { COMPARE_NOTE, COMPARISONS, FAQ, TIP_URL } from "@/lib/marketing";
+import { supporterCount } from "@/lib/supporters";
 import { isOwnerPage } from "@/lib/page-context";
 
 export const dynamic = "force-dynamic";
@@ -23,9 +24,17 @@ const LANDING: Metadata = {
   alternates: { canonical: "/" },
   openGraph: {
     title: "Spool · Screen recordings that look edited",
-    description: "A free Mac recorder with automatic zooms, and share links on your own domain that show who watched.",
+    description:
+      "A free Mac recorder with automatic zooms, and share links on your own domain that show who watched.",
     type: "website",
-    images: [{ url: "/landing/hero.jpg", width: 1920, height: 1080, alt: "A screen recording made with Spool" }],
+    images: [
+      {
+        url: "/landing/hero.jpg",
+        width: 1920,
+        height: 1080,
+        alt: "A screen recording made with Spool",
+      },
+    ],
   },
   twitter: { card: "summary_large_image" },
 };
@@ -34,7 +43,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const b = await getBrand();
   if (!isBranded(b)) return LANDING;
   const title = b.name ? `Videos from ${b.name}` : "Shared videos";
-  return { title, robots: { index: false, follow: false }, ...(b.logo ? { icons: { icon: b.logo } } : {}) };
+  return {
+    title,
+    robots: { index: false, follow: false },
+    ...(b.logo ? { icons: { icon: b.logo } } : {}),
+  };
 }
 
 const BACKGROUNDS: LandingTab[] = [
@@ -152,7 +165,11 @@ function structuredData(origin: string): string {
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      mainEntity: FAQ.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
     },
   ];
   return JSON.stringify(data).replace(/</g, "\\u003c");
@@ -162,9 +179,13 @@ export default async function Home() {
   const [owner, brand] = await Promise.all([isOwnerPage(), getBrand()]);
   // A white-labelled site shows its own front door, or sends visitors to the brand's site, instead of the Spool landing page.
   if (!owner && brand.redirectRoot && brand.homeUrl) redirect(brand.homeUrl);
-  if (isBranded(brand)) return <BrandHome b={brand} owner={owner} ownerName={env().ownerName} />;
+  if (isBranded(brand))
+    return <BrandHome b={brand} owner={owner} ownerName={env().ownerName} />;
   // The self-hosting guide lives on GitHub; link it only once the repository is public.
-  const repo = await getRepoInfo();
+  const [repo, supporters] = await Promise.all([
+    getRepoInfo(),
+    TIP_URL ? supporterCount() : null,
+  ]);
   const account = owner
     ? { href: "/dashboard", label: "Dashboard" }
     : { href: "/login", label: "Sign in" };
@@ -187,7 +208,10 @@ export default async function Home() {
           </p>
           <div className="lp-cta">
             <DownloadButton />
-            <p className="lp-fine">Free for work too · Open source · macOS 15 or later · Apple silicon</p>
+            <p className="lp-fine">
+              Free for work too · Open source · macOS 15 or later · Apple
+              silicon
+            </p>
           </div>
           <div className="lp-stage">
             <div className="lp-glow" aria-hidden="true" />
@@ -371,9 +395,9 @@ export default async function Home() {
           <h2>Send a link that&apos;s yours.</h2>
           <p className="lp-sub">
             Host the share site yourself and every link carries your domain,
-            your logo and your colours. Viewers see your company, not ours. Make a video public and its
-            transcript helps people find it in search, or embed it on your
-            own pages.
+            your logo and your colours. Viewers see your company, not ours. Make
+            a video public and its transcript helps people find it in search, or
+            embed it on your own pages.
           </p>
           <div className="lp-shot">
             <Image
@@ -414,7 +438,11 @@ export default async function Home() {
             ask who watched, what was said, or for embed code, and change links
             without opening the dashboard.
           </p>
-          <div className="lp-chat" role="img" aria-label="An example conversation where Claude reports who finished a video, makes it public and returns embed code">
+          <div
+            className="lp-chat"
+            role="img"
+            aria-label="An example conversation where Claude reports who finished a video, makes it public and returns embed code"
+          >
             <div className="lp-chat-user">
               Who finished the Northlight onboarding video this week? Make it
               public and give me embed code for our blog.
@@ -432,9 +460,9 @@ export default async function Home() {
               </p>
               <p>
                 It&apos;s public now, with the description &ldquo;A five-minute
-                tour of Northlight for new customers.&rdquo; Here&apos;s the code
-                for your blog. It includes the transcript, so the post gets the
-                search credit:
+                tour of Northlight for new customers.&rdquo; Here&apos;s the
+                code for your blog. It includes the transcript, so the post gets
+                the search credit:
               </p>
               <pre className="lp-chat-code">{`<iframe src="https://videos.northlight.co/v/k3Fq…/embed"
   title="Northlight onboarding" allowfullscreen></iframe>
@@ -506,11 +534,58 @@ export default async function Home() {
           </p>
         </section>
 
+        {TIP_URL && (
+          <section className="lp-section lp-tip" id="tip">
+            <div>
+              <h2>Chip in, if you like.</h2>
+              <p className="lp-sub">
+                Spool is free and stays free. If it saves you a subscription,
+                you can chip in whatever it&apos;s worth to you. It pays for the
+                Apple developer account and keeps updates coming.
+              </p>
+              {supporters !== null && (
+                <p className="lp-tip-count">
+                  Chipped in by {supporters.toLocaleString("en-GB")} people so
+                  far
+                </p>
+              )}
+              <a className="btn btn-primary" href={TIP_URL}>
+                Chip in
+              </a>
+              <p className="lp-fine">
+                Pay what you want, by card or Apple Pay through Stripe. Nothing
+                is locked behind it.
+              </p>
+            </div>
+            <div className="lp-tipcard" aria-hidden="true">
+              <div className="lp-tipcard-head">SPOOL</div>
+              <div className="lp-tipcard-row">
+                <span>Recording and editing</span>
+                <span>$0.00</span>
+              </div>
+              <div className="lp-tipcard-row">
+                <span>Share site</span>
+                <span>$0.00</span>
+              </div>
+              <div className="lp-tipcard-row">
+                <span>Updates</span>
+                <span>$0.00</span>
+              </div>
+              <div className="lp-tipcard-row lp-tipcard-total">
+                <span>Tip</span>
+                <span>up to you</span>
+              </div>
+            </div>
+          </section>
+        )}
+
         <section className="lp-final">
           <SpoolMark size={34} />
           <h2>Make your next recording look edited.</h2>
           <DownloadButton />
-          <p className="lp-fine">Free for work too · Open source · macOS 15 or later · Apple silicon</p>
+          <p className="lp-fine">
+            Free for work too · Open source · macOS 15 or later · Apple silicon
+          </p>
         </section>
       </main>
 
@@ -519,7 +594,12 @@ export default async function Home() {
           <SpoolMark size={16} />
           Spool
         </span>
-        <Link href={account.href}>{owner ? "Dashboard" : "Owner sign in"}</Link>
+        <span className="lp-foot-links">
+          {TIP_URL && <a href="#tip">Chip in</a>}
+          <Link href={account.href}>
+            {owner ? "Dashboard" : "Owner sign in"}
+          </Link>
+        </span>
       </footer>
     </div>
   );

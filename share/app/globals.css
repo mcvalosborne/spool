@@ -3628,3 +3628,81 @@ table.data .right {
     scroll-behavior: smooth;
   }
 }
+
+/* ---------- landing: chip in ---------- */
+.lp-tip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 48px;
+  align-items: center;
+}
+
+.lp-tip h2 {
+  margin: 0 0 12px;
+}
+
+.lp-tip .lp-sub {
+  max-width: 520px;
+}
+
+.lp-tip .btn {
+  margin-top: 18px;
+}
+
+.lp-tip .lp-fine {
+  margin-top: 12px;
+}
+
+.lp-tip-count {
+  margin: 14px 0 0;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.lp-tipcard {
+  padding: 22px 22px 18px;
+  border-radius: 14px;
+  background: #f4efe6;
+  color: #1b1c1f;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13.5px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  transform: rotate(1.5deg);
+}
+
+.lp-tipcard-head {
+  text-align: center;
+  letter-spacing: 0.3em;
+  font-weight: 700;
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.25);
+}
+
+.lp-tipcard-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+
+.lp-tipcard-total {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(0, 0, 0, 0.25);
+  font-weight: 700;
+}
+
+.lp-foot-links {
+  display: flex;
+  gap: 18px;
+}
+
+@media (max-width: 760px) {
+  .lp-tip {
+    grid-template-columns: 1fr;
+  }
+
+  .lp-tipcard {
+    max-width: 340px;
+  }
+}
