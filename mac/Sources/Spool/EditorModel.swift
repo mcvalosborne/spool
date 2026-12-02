@@ -435,6 +435,8 @@ final class EditorModel: ObservableObject {
                 self.transcript = result
                 self.wordSelection = nil
                 self.project.transcriptFile = ProjectStore.transcriptFile
+                // A link shared before the transcript existed gets it now, without uploading the video again.
+                if self.project.share != nil, ShareSettings.isConfigured { self.updateLinkDetails() }
             } catch {
                 self.job = nil
                 if case TranscribeError.cancelled = error { return }

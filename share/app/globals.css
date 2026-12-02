@@ -1720,7 +1720,7 @@ table.data .right {
   overflow-y: auto;
 }
 
-.preview-transcript button {
+.preview-transcript ol button {
   display: flex;
   gap: 10px;
   width: 100%;
@@ -1736,12 +1736,12 @@ table.data .right {
   cursor: pointer;
 }
 
-.preview-transcript button:hover,
-.preview-transcript button[aria-current="true"] {
+.preview-transcript ol button:hover,
+.preview-transcript ol button[aria-current="true"] {
   background: var(--ground);
 }
 
-.preview-transcript button[aria-current="true"] {
+.preview-transcript ol button[aria-current="true"] {
   box-shadow: inset 2px 0 0 var(--accent);
 }
 
@@ -2455,7 +2455,7 @@ table.data .right {
 
 .tag-list li {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) auto auto auto;
+  grid-template-columns: 26px minmax(0, 1fr) auto auto auto auto;
   align-items: center;
   gap: 14px;
   padding: 12px 0;
@@ -3194,4 +3194,105 @@ table.data .right {
 .rec-nudge b,
 .rec-mac b {
   color: var(--text);
+}
+
+/* Transcript panel: header, status line, then the scrolling lines (no overlap). */
+.preview-transcript .transcript-head .btn {
+  width: auto;
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--panel-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.preview-transcript .transcript-head {
+  padding-right: 10px;
+}
+.preview-transcript .ai-status {
+  border-top: 0;
+  border-bottom: 1px solid var(--hairline);
+}
+@media (min-width: 861px) {
+  .preview-transcript {
+    display: flex;
+    flex-direction: column;
+    /* Size from the video beside it, not from the transcript's length. */
+    contain: size;
+  }
+  .preview-transcript ol {
+    position: static;
+    flex: 1;
+    min-height: 0;
+  }
+}
+.tag-merge {
+  width: auto;
+  min-height: 30px;
+  padding: 2px 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.tag-similar {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--hairline);
+  background: rgba(255, 106, 61, 0.06);
+}
+.tag-similar p {
+  margin: 0;
+}
+.lib-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 7px 0 0;
+}
+.lib-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 8px 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  font-size: 11.5px;
+  color: var(--text);
+}
+.lib-tag::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tag, var(--muted));
+}
+.lib-tag-review {
+  color: var(--accent);
+  font-size: 11.5px;
+  align-self: center;
+}
+.tag-strip-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 6px 12px 10px;
+  list-style: none;
+  font-size: 12px;
+  color: var(--text);
+}
+.tag-strip-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tag-strip-key li::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--tag);
+}
+.transcript-make {
+  margin: 10px 0 8px;
 }

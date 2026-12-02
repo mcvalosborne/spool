@@ -10,6 +10,7 @@ import {
   formatPercent,
 } from "@/lib/format";
 import { listFolders } from "@/lib/folders";
+import { libraryTagSummary, listTags } from "@/lib/tags";
 import { requireOwnerPage } from "@/lib/page-context";
 import { linkStatus, listVideosWithStats, type LinkStatus } from "@/lib/videos";
 
@@ -29,7 +30,13 @@ export default async function DashboardPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireOwnerPage();
-  const [all, names] = await Promise.all([listVideosWithStats(), listFolders()]);
+  const [all, names, tagList, tagSummary] = await Promise.all([
+    listVideosWithStats(),
+    listFolders(),
+    listTags(),
+    libraryTagSummary(),
+  ]);
+  const tagById = new Map(tagList.map((t) => [t.id, t]));
   const picked = (await searchParams).folder;
   const current = typeof picked === "string" && picked ? picked : null;
   const folders = names.map((name) => ({ name, count: all.filter((v) => v.video.folder === name).length }));
@@ -117,6 +124,7 @@ export default async function DashboardPage({
                         <span className="folder-chip">{video.folder}</span>
                       ) : null}
                     </p>
+                    <LibraryTags summary={tagSummary.get(video.id)} tagById={tagById} />
                   </div>
                   <dl className="lib-stats">
                     <div>
@@ -149,5 +157,32 @@ export default async function DashboardPage({
         </div>
       </div>
     </main>
+  );
+}
+
+/** The tags on one recording, most-used first, and how many suggestions wait for review. */
+function LibraryTags({
+  summary,
+  tagById,
+}: {
+  summary: { tags: Array<{ tagId: string; count: number }>; toReview: number } | undefined;
+  tagById: Map<string, { name: string; color: string }>;
+}) {
+  if (!summary) return null;
+  const shown = summary.tags.filter((t) => tagById.has(t.tagId));
+  if (shown.length === 0 && summary.toReview === 0) return null;
+  return (
+    <p className="lib-tags">
+      {shown.slice(0, 4).map((t) => {
+        const tag = tagById.get(t.tagId)!;
+        return (
+          <span key={t.tagId} className="lib-tag" style={{ ["--tag" as string]: tag.color }} title={`${t.count} ${t.count === 1 ? "moment" : "moments"}`}>
+            {tag.name}
+          </span>
+        );
+      })}
+      {shown.length > 4 && <span className="lib-tag-more small muted">+{shown.length - 4}</span>}
+      {summary.toReview > 0 && <span className="lib-tag-review small">{summary.toReview} to review</span>}
+    </p>
   );
 }

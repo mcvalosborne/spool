@@ -7,6 +7,7 @@ import { PublicSettings } from "@/components/public-settings";
 import { OwnerPreview } from "@/components/owner-preview";
 import { FolderPicker } from "@/components/folder-picker";
 import { listFolders } from "@/lib/folders";
+import { getTranscriptionSettings, isTranscribing } from "@/lib/transcribe";
 import { CopyButton, DeleteCommentButton } from "@/components/owner-controls";
 import { RetentionChart } from "@/components/retention-chart";
 import { getRetention, listViewers } from "@/lib/analytics";
@@ -64,6 +65,7 @@ export default async function VideoInsightsPage({
     getAiSettings(),
   ]);
   const folders = await listFolders();
+  const transcription = await getTranscriptionSettings();
   const now = new Date().getTime();
   const status = linkStatus(video);
   const link = shareUrl(base, video.id);
@@ -146,6 +148,8 @@ export default async function VideoInsightsPage({
           chapters={video.chapters ?? []}
           durationSec={video.durationSec}
           aiReady={ai.hasKey}
+          transcriber={transcription.hasKey ? (transcription.provider === "openai" ? "OpenAI" : "AssemblyAI") : null}
+          transcribing={await isTranscribing(video.id)}
           tags={tags.map((t) => ({ id: t.id, name: t.name, color: t.color }))}
           snippets={snippets.map((s) => ({
             id: s.id,

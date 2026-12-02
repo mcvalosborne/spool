@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { sendJson } from "@/lib/client";
+import { similarTags } from "@/lib/tag-similarity";
 
 export interface TagRow {
   id: string;
@@ -20,6 +21,14 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
   const router = useRouter();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  // Pairs that look like the same tag. Suggest merging the one with fewer moments into the other.
+  const similarPairs: Array<[TagRow, TagRow]> = [];
+  tags.forEach((a, i) =>
+    tags.slice(i + 1).forEach((b) => {
+      if (!similarTags(a.name, b.name)) return;
+      similarPairs.push(a.accepted + a.suggested <= b.accepted + b.suggested ? [a, b] : [b, a]);
+    }),
+  );
 
   async function call(method: "POST" | "PATCH" | "DELETE", url: string, body?: unknown) {
     setBusy(true);
@@ -29,6 +38,15 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
     if (!res.ok) setMessage({ ok: false, text: res.message });
     else router.refresh();
     return res.ok;
+  }
+
+  async function merge(from: TagRow, into: TagRow) {
+    const n = from.accepted + from.suggested;
+    const what = n ? ` Its ${n} ${n === 1 ? "moment moves" : "moments move"} across.` : "";
+    if (!window.confirm(`Merge "${from.name}" into "${into.name}"?${what}`)) return;
+    if (await call("POST", `/api/owner/tags/${from.id}`, { mergeInto: into.id })) {
+      setMessage({ ok: true, text: `Merged "${from.name}" into "${into.name}".` });
+    }
   }
 
   async function add(e: FormEvent<HTMLFormElement>) {
@@ -42,6 +60,18 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
 
   return (
     <div className="panel tag-manager">
+      {similarPairs.length > 0 && (
+        <div className="tag-similar">
+          {similarPairs.map(([a, b]) => (
+            <p key={`${a.id}-${b.id}`} className="small">
+              <b>{a.name}</b> and <b>{b.name}</b> look like the same tag.{" "}
+              <button type="button" className="link-btn small" disabled={busy} onClick={() => void merge(a, b)}>
+                Merge into {b.name}
+              </button>
+            </p>
+          ))}
+        </div>
+      )}
       {tags.length > 0 && (
         <ul className="tag-list">
           {tags.map((t) => (
@@ -86,6 +116,27 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
                 />
                 Public
               </label>
+              {tags.length > 1 && (
+                <select
+                  className="input tag-merge"
+                  aria-label={`Merge ${t.name} into another tag`}
+                  value=""
+                  disabled={busy}
+                  onChange={(e) => {
+                    const into = tags.find((x) => x.id === e.target.value);
+                    if (into) void merge(t, into);
+                  }}
+                >
+                  <option value="">Merge into…</option>
+                  {tags
+                    .filter((x) => x.id !== t.id)
+                    .map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.name}
+                      </option>
+                    ))}
+                </select>
+              )}
               <button
                 type="button"
                 className="link-btn small"

@@ -3,6 +3,7 @@ import { AiSettingsForm } from "@/components/ai-settings";
 import { BrandSettingsForm } from "@/components/brand-settings";
 import { DisconnectButton } from "@/components/connect-controls";
 import { NotifySettingsForm } from "@/components/notify-settings";
+import { TranscriptionSettingsForm } from "@/components/transcription-settings";
 import { OwnerNav } from "@/components/owner-nav";
 import { CLAUDE_MODELS, getAiSettings } from "@/lib/ai";
 import { estimatePerHour, usageSummary } from "@/lib/ai-usage";
@@ -13,6 +14,7 @@ import { formatDate } from "@/lib/format";
 import { requireOwnerPage } from "@/lib/page-context";
 import { pendingEmail, signInEmails } from "@/lib/owner-email";
 import { getNotifySettings } from "@/lib/settings";
+import { getTranscriptionSettings } from "@/lib/transcribe";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Settings · Spool" };
@@ -20,7 +22,13 @@ export const metadata: Metadata = { title: "Settings · Spool" };
 /** Email, brand and connected devices, out of the way of the library. */
 export default async function SettingsPage() {
   await requireOwnerPage();
-  const [devices, notify, brand, ai] = await Promise.all([listDevices(), getNotifySettings(), getBrand(), getAiSettings()]);
+  const [devices, notify, brand, ai, transcription] = await Promise.all([
+    listDevices(),
+    getNotifySettings(),
+    getBrand(),
+    getAiSettings(),
+    getTranscriptionSettings(),
+  ]);
 
   return (
     <main className="shell">
@@ -59,6 +67,14 @@ export default async function SettingsPage() {
           estimates={Object.fromEntries(CLAUDE_MODELS.map((m) => [m, estimatePerHour(m) ?? 0]))}
           usage={await usageSummary(ai.provider === "anthropic" ? ai.model : undefined)}
         />
+      </section>
+
+      <section className="settings-row" id="transcripts" aria-labelledby="transcripts-h">
+        <div className="settings-label">
+          <h2 id="transcripts-h">Transcripts</h2>
+          <p>An AssemblyAI or OpenAI key makes transcripts here for videos that arrive without one, such as browser recordings.</p>
+        </div>
+        <TranscriptionSettingsForm value={transcription} />
       </section>
 
       <section className="settings-row" id="connected" aria-labelledby="connected-h">

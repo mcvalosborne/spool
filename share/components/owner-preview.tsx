@@ -38,6 +38,10 @@ interface Props {
   snippets: PreviewSnippet[];
   /** An AI key is saved in Settings, so "Suggest with AI" can run. */
   aiReady: boolean;
+  /** Name of the transcription service with a saved key, or null. */
+  transcriber?: string | null;
+  /** A transcript is being made on the server right now. */
+  transcribing?: boolean;
 }
 
 /**
@@ -56,6 +60,8 @@ export function OwnerPreview({
   tags,
   snippets,
   aiReady,
+  transcriber = null,
+  transcribing = false,
 }: Props) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -73,24 +79,73 @@ export function OwnerPreview({
     null,
   );
 
+  const [making, setMaking] = useState(transcribing);
+  const [makeMsg, setMakeMsg] = useState<{ ok: boolean; text: string } | null>(
+    transcribing ? { ok: true, text: "Making the transcript. This page updates when it's ready." } : null,
+  );
+
+  async function makeTranscript() {
+    setMaking(true);
+    setMakeMsg({ ok: true, text: `Sending the audio to ${transcriber}. This can take a minute or two.` });
+    const res = await sendJson<{ status: string }>("POST", `/api/owner/videos/${id}/transcribe`, {});
+    if (!res.ok) {
+      setMaking(false);
+      return setMakeMsg({ ok: false, text: res.message });
+    }
+    if (res.data.status === "done") {
+      setMaking(false);
+      setMakeMsg({ ok: true, text: "Done. The transcript is in." });
+      router.refresh();
+    } else {
+      setMakeMsg({ ok: true, text: "Making the transcript. This page updates when it's ready." });
+    }
+  }
+
+  // While a transcript is being made, check every few seconds and show it when it lands.
+  useEffect(() => {
+    if (!making || captions.length > 0) return;
+    let live = true;
+    const timer = window.setInterval(async () => {
+      const res = await sendJson<{ status: string }>("GET", `/api/owner/videos/${id}/transcribe`);
+      if (!live) return;
+      if (!res.ok) {
+        window.clearInterval(timer);
+        setMaking(false);
+        setMakeMsg({ ok: false, text: res.message });
+      } else if (res.data.status === "done" || res.data.status === "none") {
+        window.clearInterval(timer);
+        setMaking(false);
+        setMakeMsg(res.data.status === "done" ? { ok: true, text: "Done. The transcript is in." } : null);
+        router.refresh();
+      }
+    }, 5000);
+    return () => {
+      live = false;
+      window.clearInterval(timer);
+    };
+  }, [making, captions.length, id, router]);
+
   async function suggest() {
     setAiBusy(true);
     setAiMsg({
       ok: true,
       text: "Reading the transcript. This can take a minute.",
     });
-    const res = await sendJson<{ added: number }>(
+    const res = await sendJson<{ added: number; proposed?: number }>(
       "POST",
       `/api/owner/videos/${id}/ai-tag`,
       {},
     );
     setAiBusy(false);
     if (!res.ok) return setAiMsg({ ok: false, text: res.message });
+    const { added, proposed = 0 } = res.data;
+    const parts = [
+      added ? `${added} suggested ${added === 1 ? "moment" : "moments"} to review below` : "",
+      proposed ? `${proposed} new tag ${proposed === 1 ? "idea" : "ideas"} on the Tags page` : "",
+    ].filter(Boolean);
     setAiMsg({
       ok: true,
-      text: res.data.added
-        ? `${res.data.added} suggested ${res.data.added === 1 ? "moment" : "moments"} to review below.`
-        : "Nothing new matched your tags.",
+      text: parts.length ? `Done: ${parts.join(", ")}.` : "Done. Nothing new matched your tags.",
     });
     router.refresh();
   }
@@ -255,6 +310,20 @@ export function OwnerPreview({
               })}
             </div>
           )}
+          {snippets.length > 0 && (
+            <ul className="tag-strip-key" aria-label="Tags in this video">
+              {[...new Set(sorted.map((s) => s.tagId))].map((tid) => {
+                const t = tagById.get(tid);
+                if (!t) return null;
+                const n = sorted.filter((s) => s.tagId === tid).length;
+                return (
+                  <li key={tid} style={{ ["--tag" as string]: t.color }}>
+                    {t.name} <span className="num muted">{n}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           {chapters.length > 1 && (
             <div
               className="preview-chapters"
@@ -295,14 +364,44 @@ export function OwnerPreview({
                   </Link>
                 ))}
             </div>
+            {aiMsg && (
+              <p
+                className={
+                  aiMsg.ok ? "small muted ai-status" : "alert small ai-status"
+                }
+                role="status"
+              >
+                {aiMsg.text}
+              </p>
+            )}
             {captions.length === 0 ? (
               <div className="transcript-empty">
                 <p>No transcript yet.</p>
+                {transcriber && (
+                  <div className="row transcript-make">
+                    <button type="button" className="btn btn-sm btn-primary" disabled={making} onClick={() => void makeTranscript()}>
+                      {making ? "Making the transcript…" : `Make a transcript with ${transcriber}`}
+                    </button>
+                  </div>
+                )}
+                {makeMsg && (
+                  <p className={makeMsg.ok ? "small muted" : "alert small"} role="status">
+                    {makeMsg.text}
+                  </p>
+                )}
                 <p className="small muted">
-                  Spool on your Mac makes one when the recording opens (Settings
-                  → Transcripts and tags). Then press{" "}
-                  <b>Update the shared link</b> in the editor to send it here. A
-                  transcript adds search, tags and topics to this page.
+                  {transcriber ? "Recorded on your Mac? " : ""}Open this recording in Spool for Mac. It makes the transcript
+                  on your Mac and sends it here by itself, without uploading the
+                  video again. On an older version, press{" "}
+                  <b>Update the shared link</b> on the editor&apos;s Share page
+                  tab. A transcript adds search, tags and topics to this page.
+                  {!transcriber && (
+                    <>
+                      {" "}
+                      Browser recording? Add an AssemblyAI or OpenAI key in{" "}
+                      <Link href="/dashboard/settings#transcripts">Settings → Transcripts</Link>.
+                    </>
+                  )}
                 </p>
               </div>
             ) : (
@@ -386,16 +485,6 @@ export function OwnerPreview({
                   Clear
                 </button>
               </div>
-            )}
-            {aiMsg && (
-              <p
-                className={
-                  aiMsg.ok ? "small muted ai-status" : "alert small ai-status"
-                }
-                role="status"
-              >
-                {aiMsg.text}
-              </p>
             )}
             {tags.length === 0 && (
               <p className="small muted transcript-hint">

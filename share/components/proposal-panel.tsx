@@ -40,8 +40,8 @@ export function ProposalPanel({ proposals, aiReady }: { proposals: ProposalRow[]
     setMessage({
       ok: true,
       text: res.data.proposed
-        ? `${res.data.proposed} new suggested ${res.data.proposed === 1 ? "tag" : "tags"} from ${res.data.videos} videos.`
-        : `Nothing new across ${res.data.videos} videos.`,
+        ? `Done: ${res.data.proposed} new suggested ${res.data.proposed === 1 ? "tag" : "tags"} from ${res.data.videos} videos.`
+        : `Done. Nothing new across ${res.data.videos} videos.`,
     });
     router.refresh();
   }

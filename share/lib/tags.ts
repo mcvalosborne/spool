@@ -228,6 +228,28 @@ export async function deleteTag(id: string): Promise<boolean> {
   );
 }
 
+/**
+ * Fold one tag into another: its moments move across (dropping any that would repeat a moment
+ * the other tag already has on the same lines), then the tag is deleted. Returns how many moved.
+ */
+export async function mergeTag(fromId: string, intoId: string): Promise<number | null> {
+  if (fromId === intoId) throw new TagError("Pick a different tag to merge into.");
+  const [from, into] = await Promise.all([getTag(fromId), getTag(intoId)]);
+  if (!from || !into) return null;
+  await query(
+    `delete from tag_snippets f using tag_snippets i
+      where f.tag_id = $1 and i.tag_id = $2 and f.video_id = i.video_id
+        and abs(f.start_sec - i.start_sec) < 1 and abs(f.end_sec - i.end_sec) < 1`,
+    [fromId, intoId],
+  );
+  const moved = await query<{ id: string }>(`update tag_snippets set tag_id = $2 where tag_id = $1 returning id`, [fromId, intoId]);
+  if (!into.description && from.description) {
+    await query(`update tags set description = $2 where id = $1`, [intoId, from.description]);
+  }
+  await deleteTag(fromId);
+  return moved.length;
+}
+
 /** The caption text spoken between two times: the default quote for a snippet. */
 export function quoteFor(
   captions: readonly Caption[] | null,
@@ -363,6 +385,22 @@ export async function deleteSnippet(id: string): Promise<boolean> {
 }
 
 /** Accepted snippet counts per video and tag, for the overview grid. */
+/** Per video: accepted moments by tag, and how many suggestions wait for review. */
+export async function libraryTagSummary(): Promise<Map<string, { tags: Array<{ tagId: string; count: number }>; toReview: number }>> {
+  const rows = await query<{ video_id: string; tag_id: string; status: string; n: number }>(
+    `select video_id, tag_id, status, count(*)::int as n from tag_snippets group by video_id, tag_id, status`,
+  );
+  const out = new Map<string, { tags: Array<{ tagId: string; count: number }>; toReview: number }>();
+  for (const r of rows) {
+    const entry = out.get(r.video_id) ?? { tags: [], toReview: 0 };
+    if (r.status === "accepted") entry.tags.push({ tagId: r.tag_id, count: Number(r.n) });
+    else entry.toReview += Number(r.n);
+    out.set(r.video_id, entry);
+  }
+  for (const e of out.values()) e.tags.sort((a, b) => b.count - a.count);
+  return out;
+}
+
 export async function tagMatrix(): Promise<
   Array<{ videoId: string; tagId: string; count: number }>
 > {

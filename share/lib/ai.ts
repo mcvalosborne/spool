@@ -7,7 +7,7 @@ import {
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { query } from "./db";
-import { addProposals } from "./proposals";
+import { addProposals, pendingProposalNames } from "./proposals";
 import { monthSpend, recordRun, type Meter, type Usage } from "./ai-usage";
 import { env } from "./env";
 import { formatDuration } from "./format";
@@ -301,7 +301,7 @@ A moment is a contiguous run of transcript lines where something matching a tag'
 
 Tag only clear matches. Most lines match no tag, and a video may have no moments at all; an empty list is a good answer when nothing fits. Don't repeat a moment that is already tagged. At most ${MAX_MOMENTS} moments.
 
-Also suggest up to 3 new tags in new_tags: recurring themes in this video worth tracking across videos (topics, questions, objections, product areas) that the owner's tags don't already cover. Give each a short name (1 to 3 words) and one line on what counts. Leave new_tags empty when nothing stands out. If the owner has no tags yet, leave moments empty and only suggest new tags.
+Also suggest up to 3 new tags in new_tags: recurring themes in this video worth tracking across videos (topics, questions, objections, product areas) that the owner's tags and waiting suggestions don't already cover (no rewordings or plurals of them). Give each a short name (1 to 3 words) and one line on what counts. Leave new_tags empty when nothing stands out. If the owner has no tags yet, leave moments empty and only suggest new tags.
 
 Reply with JSON only: {"moments": [{"tag", "start_sec", "end_sec", "quote", "note", "confidence"}], "new_tags": [{"name", "description"}]}.`;
 
@@ -312,6 +312,8 @@ export function buildPrompt(
   video: Video,
   tags: TagWithCounts[],
   existing: Snippet[],
+  /** Tag ideas already waiting for the owner: don't suggest them again in other words. */
+  suggested: string[] = [],
 ): string {
   const tagLines = tags
     .map((t) => `- ${t.name}${t.description ? `: ${t.description}` : ""}`)
@@ -335,6 +337,7 @@ export function buildPrompt(
     `Video: ${video.title}`,
     chapters ? `Chapters:\n${chapters}` : "",
     `Tags:\n${tagLines || "(none yet: suggest new tags only)"}`,
+    suggested.length ? `Tag ideas already suggested (don't suggest these again or reword them):\n${suggested.map((n) => `- ${n}`).join("\n")}` : "",
     `Already tagged (tag start-end):\n${done}`,
     `Transcript (each line is [start-end seconds] words):\n${lines}`,
   ]
@@ -583,7 +586,7 @@ export async function tagVideoWithAi(videoId: string): Promise<TagRun> {
   const existing = await listSnippets({ videoId });
 
   const result = parseResult(
-    await meteredRun(s, buildPrompt(video, tags, existing), TAG_JOB, {
+    await meteredRun(s, buildPrompt(video, tags, existing, await pendingProposalNames()), TAG_JOB, {
       kind: "tag",
       videoId,
       videoSec: video.durationSec,
@@ -719,7 +722,7 @@ export async function testAi(): Promise<string> {
 
 const THEMES_SYSTEM = `You read short excerpts from several video transcripts by the same person and suggest tags to track recurring themes across their videos: topics, questions people ask, objections, product areas, customer problems.
 
-Suggest up to 8 tags. Each needs a short name (1 to 3 words), one line on what counts, and the ids of the videos where it comes up. Prefer themes that appear in more than one video. Don't repeat the owner's existing tags.
+Suggest up to 8 tags. Each needs a short name (1 to 3 words), one line on what counts, and the ids of the videos where it comes up. Prefer themes that appear in more than one video. Don't repeat the owner's existing tags or suggestions already waiting, even in other words, and don't suggest two themes that mean the same thing.
 
 Reply with JSON only: {"themes": [{"name", "description", "video_ids"}]}.`;
 
@@ -757,6 +760,7 @@ export async function findThemes(): Promise<{ proposed: number; videos: number }
   const tags = await listTags();
   const prompt = [
     `Existing tags: ${tags.map((t) => t.name).join(", ") || "(none)"}`,
+    `Already suggested, waiting for the owner (don't repeat or reword): ${(await pendingProposalNames()).join(", ") || "(none)"}`,
     ...videos.map((v) => {
       const text = (v.captions ?? []).map(([, , t]) => t).join(" ");
       return `Video ${v.id}: ${v.title}\n${text.slice(0, EXCERPT_CHARS)}`;
