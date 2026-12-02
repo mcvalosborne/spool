@@ -339,14 +339,19 @@ export default async function Home() {
           </div>
           <div className="lp-points">
             <Point title="Private by default.">
-              Add a password, ask for the viewer&apos;s email, or set an expiry
-              date.
+              Add a password, ask for the viewer&apos;s email, set an expiry
+              date or switch the link off.
             </Point>
             <Point title="Comments at the moment.">
               Viewers pin comments and reactions to a time in the video.
             </Point>
-            <Point title="Turn it off.">
-              Switch a link off or delete the video at any time.
+            <Point title="Folders.">
+              Sort recordings into folders. The Mac app and the site stay in
+              step.
+            </Point>
+            <Point title="Away from your Mac?">
+              Record a screen or tab from your share site&apos;s dashboard. Same
+              links, same viewer stats.
             </Point>
           </div>
         </section>

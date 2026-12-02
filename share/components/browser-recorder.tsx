@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CheckIcon, CopyIcon, RecordIcon } from "@/components/icons";
+import { CheckIcon, CopyIcon, DownloadIcon, RecordIcon } from "@/components/icons";
 import { sendJson } from "@/lib/client";
 
 type Phase = "setup" | "recording" | "review" | "uploading" | "done";
@@ -37,6 +37,8 @@ function pickType(): string | undefined {
 }
 
 const noSubscribe = () => () => {};
+/** iPads also say "Macintosh" but can't share their screen, so they fail the `supported` check first. */
+const onMac = () => /Macintosh|Mac OS X/.test(navigator.userAgent);
 
 const defaultTitle = () =>
   `Recording, ${new Date().toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
@@ -97,6 +99,10 @@ export function BrowserRecorder({ folders, folder: startFolder, maxBytes }: { fo
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<{ id: string; shareUrl: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const isMac = useSyncExternalStore(noSubscribe, onMac, () => false);
+  const [macAnyway, setMacAnyway] = useState(false);
+  // The uploaded file, kept so it can be downloaded and opened in the Mac app.
+  const [uploaded, setUploaded] = useState<{ url: string; name: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -249,7 +255,8 @@ export function BrowserRecorder({ folders, folder: startFolder, maxBytes }: { fo
       setPhase("review");
       return setError(done.message);
     }
-    URL.revokeObjectURL(take.url);
+    setUploaded(take.contentType === "video/mp4" ? { url: take.url, name: `${title.trim() || "recording"}.mp4` } : null);
+    if (take.contentType !== "video/mp4") URL.revokeObjectURL(take.url);
     setTake(null);
     setResult(done.data);
     setPhase("done");
@@ -294,12 +301,33 @@ export function BrowserRecorder({ folders, folder: startFolder, maxBytes }: { fo
             type="button"
             className="btn btn-quiet"
             onClick={() => {
+              if (uploaded) URL.revokeObjectURL(uploaded.url);
+              setUploaded(null);
               setResult(null);
               setPhase("setup");
             }}
           >
             Record another
           </button>
+        </div>
+        <div className="rec-nudge">
+          <p>
+            <b>Want it to look edited?</b>{" "}
+            {uploaded
+              ? "Download the file and open it in Spool for Mac with Import video. Add a background, captions and cuts by deleting words."
+              : "Spool for Mac adds backgrounds, captions and cuts by deleting words. It opens MP4 files, which Chrome, Edge and Safari record."}
+          </p>
+          <div className="row">
+            {uploaded && (
+              <a className="btn btn-sm" href={uploaded.url} download={uploaded.name}>
+                <DownloadIcon size={14} />
+                Download MP4
+              </a>
+            )}
+            <a className="btn btn-sm btn-quiet" href="/download">
+              Get Spool for Mac
+            </a>
+          </div>
         </div>
       </div>
     );
@@ -341,7 +369,25 @@ export function BrowserRecorder({ folders, folder: startFolder, maxBytes }: { fo
         </div>
       )}
 
-      {phase === "setup" && (
+      {phase === "setup" && isMac && !macAnyway && (
+        <div className="panel panel-pad rec-mac">
+          <p>
+            <b>You&apos;re on a Mac.</b> Spool for Mac records with zooms that follow your clicks, a camera bubble and
+            editing. Recordings share to this site the same way.
+          </p>
+          <div className="row">
+            <a className="btn btn-primary" href="/download">
+              <DownloadIcon size={15} />
+              Download for Mac
+            </a>
+            <button type="button" className="btn btn-quiet" onClick={() => setMacAnyway(true)}>
+              Record in the browser anyway
+            </button>
+          </div>
+        </div>
+      )}
+
+      {phase === "setup" && (!isMac || macAnyway) && (
         <div className="stack">
           <div>
             <button type="button" className="btn btn-primary" disabled={supported === null} onClick={() => void start()}>

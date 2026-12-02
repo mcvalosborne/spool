@@ -3174,3 +3174,24 @@ table.data .right {
   flex: 1;
   min-width: 220px;
 }
+.rec-nudge,
+.rec-mac {
+  display: grid;
+  gap: 10px;
+}
+.rec-nudge {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+}
+.rec-nudge p,
+.rec-mac p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.rec-nudge b,
+.rec-mac b {
+  color: var(--text);
+}

@@ -10,7 +10,7 @@ Record your screen and face on a Mac, make it look edited in minutes, and share 
 Spool has two parts:
 
 - **`mac/`, the Mac app** (Swift, macOS 15+). Records, edits, exports and uploads.
-- **`share/`, the share site** (Next.js). Hosts the links, comments, viewing data and emails. You run your own copy.
+- **`share/`, the share site** (Next.js). Hosts the links, comments, viewing data and emails, with a browser recorder for when you're away from your Mac. You run your own copy.
 
 ## What it does
 
@@ -31,6 +31,11 @@ Spool has two parts:
 
 - One click uploads to your site and copies the link. Add a password, or ask viewers for their email.
 - Viewers get chapters, captions, playback speed, comments and reactions pinned to a moment, and an optional button such as "Book a call".
+- Sort recordings into folders. The Mac app and the site stay in step.
+
+**Away from your Mac? Record in the browser**
+
+- Record a screen, window or tab from your share site's dashboard. No zooms or editing, but the same links, settings and viewer data.
 
 **See who watched**
 
