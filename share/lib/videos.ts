@@ -54,7 +54,7 @@ export interface VideoStats {
 }
 
 /** Folder names: one line, trimmed, at most 80 characters. Empty means no folder. */
-const folderField = z
+export const folderField = z
   .string()
   .max(200)
   .transform((s) => s.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) || null)

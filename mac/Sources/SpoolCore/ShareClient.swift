@@ -177,6 +177,47 @@ public struct LinkSettings: Encodable, Equatable, Sendable {
     }
 }
 
+/// The part of the share site's brand the Mac app uses: its name and colours.
+public struct SiteBrand: Codable, Equatable, Sendable {
+    public var name: String
+    public var accent: String
+    public var background: String
+
+    public init(name: String, accent: String, background: String) {
+        self.name = name
+        self.accent = accent
+        self.background = background
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        accent = try c.decodeIfPresent(String.self, forKey: .accent) ?? ""
+        background = try c.decodeIfPresent(String.self, forKey: .background) ?? ""
+    }
+
+    /// The canvas background made from these colours, or nil when the site has no accent colour.
+    public var preset: BackgroundPreset? {
+        BackgroundPreset.brand(name: name, accent: accent, background: background)
+    }
+
+    private static let cacheKey = "spool.siteBrand"
+
+    /// The brand last fetched from the share site, so the editor can show it straight away and offline.
+    public static var cached: SiteBrand? {
+        guard let data = UserDefaults.standard.data(forKey: cacheKey) else { return nil }
+        return try? JSONDecoder().decode(SiteBrand.self, from: data)
+    }
+
+    public static func cache(_ brand: SiteBrand?) {
+        if let brand, let data = try? JSONEncoder().encode(brand) {
+            UserDefaults.standard.set(data, forKey: cacheKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: cacheKey)
+        }
+    }
+}
+
 public struct ShareClient: Sendable {
     public let base: URL
     private let token: String
@@ -303,6 +344,13 @@ public struct ShareClient: Sendable {
             body["captions"] = NSNull()
         }
         _ = try await send(request("PATCH", "api/v1/videos/\(id)", body: JSONSerialization.data(withJSONObject: body)))
+    }
+
+    /// The share site's brand colours (Settings → Brand). Empty strings where none is set.
+    public func brand() async throws -> SiteBrand {
+        let data = try await send(request("GET", "api/v1/brand"))
+        guard let brand = try? JSONDecoder().decode(SiteBrand.self, from: data) else { throw ShareError.badResponse }
+        return brand
     }
 
     /// The site's tags, and whether the site tags new videos itself with the owner's AI key.

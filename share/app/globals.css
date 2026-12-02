@@ -2984,3 +2984,193 @@ table.data .right {
 .lp-compare-note {
   margin-top: 14px;
 }
+
+/* Library sidebar: folders you can drop recordings onto */
+.lib-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.lib-main {
+  min-width: 0;
+}
+.lib-main .section-head {
+  align-items: center;
+  margin-bottom: 16px;
+}
+.folder-side {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 2px;
+}
+.folder-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 4px;
+  padding: 0 4px 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.folder-side-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
+  flex: 1;
+  min-width: 0;
+}
+.folder-side-row:hover {
+  color: var(--text);
+  background: var(--panel);
+}
+.folder-side-row.on {
+  color: var(--text);
+  background: var(--panel-2);
+  border-color: var(--hairline);
+}
+.folder-side-row.drop {
+  color: var(--text);
+  background: rgba(255, 106, 61, 0.12);
+  border-color: var(--accent);
+}
+.folder-side-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.folder-side-row .num {
+  font-size: 12px;
+  color: var(--muted);
+}
+.folder-side-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.folder-side-actions {
+  position: absolute;
+  right: 4px;
+  display: none;
+  gap: 2px;
+  padding-left: 6px;
+  background: inherit;
+}
+.folder-side-item:hover .folder-side-actions,
+.folder-side-item:focus-within .folder-side-actions {
+  display: flex;
+}
+.folder-side-item:hover .folder-side-row .num,
+.folder-side-item:focus-within .folder-side-row .num {
+  visibility: hidden;
+}
+.folder-side-form .input {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.folder-side-empty {
+  margin: 2px 10px 0;
+  line-height: 1.45;
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  color: var(--text);
+  background: var(--panel-2);
+}
+.library li.dragging {
+  opacity: 0.45;
+}
+.library li[draggable="true"] {
+  cursor: grab;
+}
+@media (max-width: 760px) {
+  .lib-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .folder-side {
+    position: static;
+  }
+}
+.shell-lib {
+  max-width: 1240px;
+}
+
+/* Browser recorder */
+.rec-live {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rec-live .btn {
+  margin-left: auto;
+}
+.rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  animation: rec-pulse 1.2s ease-in-out infinite;
+}
+@keyframes rec-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rec-dot {
+    animation: none;
+  }
+}
+.rec-clock {
+  font-size: 18px;
+  font-weight: 600;
+}
+.rec-preview {
+  width: 100%;
+  max-height: 60vh;
+  border-radius: var(--radius);
+  border: 1px solid var(--hairline);
+  background: #000;
+}
+.rec-progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--accent);
+}
+.rec-done-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 600;
+  color: var(--success);
+}
+.rec-done .row .input {
+  flex: 1;
+  min-width: 220px;
+}

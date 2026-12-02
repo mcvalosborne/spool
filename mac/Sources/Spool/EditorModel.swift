@@ -28,6 +28,8 @@ final class EditorModel: ObservableObject {
         didSet { projectChanged(from: oldValue) }
     }
     @Published var loadError: String?
+    /// A background made from the share site's brand colours, when the site has them.
+    @Published var brandBackground: BackgroundPreset? = SiteBrand.cached?.preset
     @Published var selectedZoom: UUID? {
         didSet { if selectedZoom != nil, selectedLoupe != nil { selectedLoupe = nil } }
     }
@@ -936,5 +938,27 @@ final class EditorModel: ObservableObject {
         let cleaned = title.components(separatedBy: CharacterSet(charactersIn: "/:\\?%*|\"<>")).joined(separator: " ")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         return cleaned.isEmpty ? "Recording" : cleaned
+    }
+}
+
+extension EditorModel {
+    /// Fetch the share site's brand so "Your brand" can be offered as a background. Keeps the last
+    /// known brand when the site can't be reached.
+    func refreshBrand() async {
+        guard ShareSettings.isConfigured, let client = try? ShareClient() else { return }
+        do {
+            let brand = try await client.brand()
+            SiteBrand.cache(brand)
+            brandBackground = brand.preset
+        } catch ShareError.http(let code, _) where code == 404 {
+            // An older share site without brand settings.
+            SiteBrand.cache(nil)
+            brandBackground = nil
+        } catch {}
+    }
+
+    func useBrandBackground(_ preset: BackgroundPreset) {
+        project.style.customBackground = CustomBackground(name: preset.name, base: preset.base, blobs: preset.blobs)
+        project.style.backgroundID = BackgroundPreset.brandID
     }
 }

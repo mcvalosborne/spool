@@ -6,6 +6,7 @@ import { LinkSettings } from "@/components/link-settings";
 import { PublicSettings } from "@/components/public-settings";
 import { OwnerPreview } from "@/components/owner-preview";
 import { FolderPicker } from "@/components/folder-picker";
+import { listFolders } from "@/lib/folders";
 import { CopyButton, DeleteCommentButton } from "@/components/owner-controls";
 import { RetentionChart } from "@/components/retention-chart";
 import { getRetention, listViewers } from "@/lib/analytics";
@@ -19,7 +20,6 @@ import {
   formatRelative,
 } from "@/lib/format";
 import { isVideoId } from "@/lib/ids";
-import { listReadyVideos } from "@/lib/videos";
 import { listSnippets, listTags } from "@/lib/tags";
 import { chapterRows, tagRows } from "@/lib/segments";
 import { getAiSettings } from "@/lib/ai";
@@ -63,9 +63,7 @@ export default async function VideoInsightsPage({
     listSnippets({ videoId: id }),
     getAiSettings(),
   ]);
-  const folders = [...new Set((await listReadyVideos()).map((v) => v.folder).filter((f): f is string => !!f))].sort((a, b) =>
-    a.localeCompare(b, undefined, { sensitivity: "base" }),
-  );
+  const folders = await listFolders();
   const now = new Date().getTime();
   const status = linkStatus(video);
   const link = shareUrl(base, video.id);

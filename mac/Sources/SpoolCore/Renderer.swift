@@ -70,7 +70,7 @@ public final class FrameRenderer: @unchecked Sendable {
         let canvas = CGRect(origin: .zero, size: size)
         let short = min(size.width, size.height)
 
-        var out = BackgroundPreset.preset(style.backgroundID)
+        var out = BackgroundPreset.forStyle(style)
             .image(size: size, t: t, motion: style.backgroundMotion)
 
         var zoom = zoomState(at: t, zooms: project.zooms, cursor: cursor)

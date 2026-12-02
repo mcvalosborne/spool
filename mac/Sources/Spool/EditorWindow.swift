@@ -399,6 +399,33 @@ private struct Inspector: View {
 
     private var backgroundSection: some View {
         section("Background") {
+            if let brand = model.brandBackground {
+                let selected = model.project.style.backgroundID == BackgroundPreset.brandID
+                Button {
+                    model.useBrandBackground(brand)
+                } label: {
+                    HStack(spacing: 10) {
+                        BackgroundSwatch(preset: brand)
+                            .frame(width: 56, height: 32)
+                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Your brand").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.text)
+                            Text(brand.name == "Your brand" ? "From your share site" : brand.name)
+                                .font(.system(size: 11)).foregroundStyle(Theme.muted)
+                                .lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(6)
+                    .contentShape(Rectangle())
+                    .overlay(RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(selected ? Theme.text : Theme.border, lineWidth: selected ? 2 : 1))
+                }
+                .buttonStyle(.plain)
+                .help("Colours from Settings → Brand on your share site")
+                .accessibilityLabel("Your brand background")
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
             LazyVGrid(columns: swatchColumns, spacing: 8) {
                 ForEach(BackgroundPreset.all) { preset in
                     let selected = model.project.style.backgroundID == preset.id
@@ -425,6 +452,7 @@ private struct Inspector: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .task { await model.refreshBrand() }
     }
 
     private var windowSection: some View {

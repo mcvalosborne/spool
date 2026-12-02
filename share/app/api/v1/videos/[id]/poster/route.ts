@@ -1,25 +1,13 @@
 import { fail, requireBearer, route } from "@/lib/http";
 import { isVideoId } from "@/lib/ids";
-import { receiveLocalUpload } from "@/lib/local-upload";
+import { posterTarget, receiveLocalUpload } from "@/lib/local-upload";
 import { serveLocalFile, sniffImageType } from "@/lib/serve";
 import { POSTER_CONTENT_TYPE, posterKey, storage } from "@/lib/storage";
 import { getVideo } from "@/lib/videos";
 
 export const dynamic = "force-dynamic";
 
-const MAX_POSTER_BYTES = 10 * 1024 * 1024;
-
-export const PUT = route<{ id: string }>((req, { id }) =>
-  receiveLocalUpload(req, id, (video) =>
-    video.hasPoster
-      ? {
-          key: posterKey(video.id),
-          maxBytes: MAX_POSTER_BYTES,
-          allowed: (type) => type === "image/jpeg" || type === "image/png" || type === "application/octet-stream",
-        }
-      : null,
-  ),
-);
+export const PUT = route<{ id: string }>((req, { id }) => receiveLocalUpload(req, id, posterTarget));
 
 /** Thumbnail for the Mac app's "Shared links" list. */
 export const GET = route<{ id: string }>(async (req, { id }) => {

@@ -15,6 +15,31 @@ public func ciColor(hex: String, alpha: Double = 1) -> CIColor {
     return CIColor(red: r, green: g, blue: b, alpha: CGFloat(alpha), colorSpace: sRGBColorSpace) ?? CIColor(red: r, green: g, blue: b, alpha: CGFloat(alpha))
 }
 
+/// Small helpers for "#RRGGBB" strings.
+public enum Hex {
+    /// "#RRGGBB" in upper case, from "#rgb", "#rrggbb" or without the "#". Nil if it isn't a colour.
+    public static func normalised(_ value: String) -> String? {
+        var s = value.trimmingCharacters(in: .whitespaces)
+        if s.hasPrefix("#") { s.removeFirst() }
+        if s.count == 3 { s = s.map { "\($0)\($0)" }.joined() }
+        guard s.count == 6, s.allSatisfy(\.isHexDigit) else { return nil }
+        return "#" + s.uppercased()
+    }
+
+    /// `a` moved `amount` (0...1) of the way towards `b`.
+    public static func mix(_ a: String, _ b: String, _ amount: Double) -> String {
+        func rgb(_ h: String) -> (Double, Double, Double) {
+            var v: UInt64 = 0
+            Scanner(string: String((normalised(h) ?? "#000000").dropFirst())).scanHexInt64(&v)
+            return (Double((v >> 16) & 0xFF), Double((v >> 8) & 0xFF), Double(v & 0xFF))
+        }
+        let (r1, g1, b1) = rgb(a), (r2, g2, b2) = rgb(b)
+        let t = min(1, max(0, amount))
+        func c(_ x: Double, _ y: Double) -> Int { Int((x + (y - x) * t).rounded()) }
+        return String(format: "#%02X%02X%02X", c(r1, r2), c(g1, g2), c(b1, b2))
+    }
+}
+
 /// A canvas background: a two-colour diagonal wash with a few large soft
 /// blobs of colour on top. With motion on, the blobs drift slowly.
 public struct BackgroundPreset: Identifiable, Equatable, Sendable {
@@ -23,6 +48,37 @@ public struct BackgroundPreset: Identifiable, Equatable, Sendable {
     /// One colour = flat, two = diagonal gradient (top-left to bottom-right).
     public let base: [String]
     public let blobs: [String]
+
+    public init(id: String, name: String, base: [String], blobs: [String]) {
+        self.id = id
+        self.name = name
+        self.base = base
+        self.blobs = blobs
+    }
+
+    /// The id a project stores when it uses colours from the share site's brand.
+    public static let brandID = "brand"
+
+    /// The background for `style`: the brand colours saved with the project, or a built-in preset.
+    public static func forStyle(_ style: Style) -> BackgroundPreset {
+        if style.backgroundID == brandID, let custom = style.customBackground, !custom.base.isEmpty {
+            return BackgroundPreset(id: brandID, name: custom.name, base: custom.base, blobs: custom.blobs)
+        }
+        return preset(style.backgroundID)
+    }
+
+    /// A background built from a brand's accent and page colour. Nil without a usable accent.
+    /// The page colour sets the mood (dark or light); the accent supplies the drifting colour.
+    public static func brand(name: String, accent: String, background: String) -> BackgroundPreset? {
+        guard let a = Hex.normalised(accent) else { return nil }
+        let bg = Hex.normalised(background) ?? Hex.mix(a, "#0B0C10", 0.82)
+        return BackgroundPreset(
+            id: brandID,
+            name: name.isEmpty ? "Your brand" : name,
+            base: [bg, Hex.mix(bg, a, 0.4)],
+            blobs: [a, Hex.mix(a, "#FFFFFF", 0.35), Hex.mix(a, bg, 0.5)]
+        )
+    }
 
     public static let all: [BackgroundPreset] = [
         .init(id: "aurora", name: "Aurora", base: ["#3B2BD9", "#FF6A9A"], blobs: ["#8A3FFC", "#4C63F0", "#FF8FB1"]),

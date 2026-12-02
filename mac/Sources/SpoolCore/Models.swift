@@ -58,11 +58,27 @@ public enum CanvasAspect: String, Codable, CaseIterable, Sendable {
     }
 }
 
+/// Background colours saved inside a project, so a brand background still looks the same
+/// after the brand changes on the share site.
+public struct CustomBackground: Codable, Equatable, Sendable {
+    public var name: String
+    public var base: [String]
+    public var blobs: [String]
+
+    public init(name: String, base: [String], blobs: [String]) {
+        self.name = name
+        self.base = base
+        self.blobs = blobs
+    }
+}
+
 /// Everything that controls how a frame looks. All sizes are fractions of the
 /// output so a project renders the same at 720p and at 4K.
 public struct Style: Codable, Equatable, Sendable {
     public var backgroundID: String = "aurora"
     public var backgroundMotion: Bool = true
+    /// The colours behind `backgroundID == "brand"`.
+    public var customBackground: CustomBackground?
     /// Gap around the screen, as a fraction of the output's shorter side.
     public var padding: Double = 0.07
     /// Corner radius of the screen, as a fraction of the output's shorter side.
@@ -98,6 +114,7 @@ public struct Style: Codable, Equatable, Sendable {
         let d = Style()
         backgroundID = try c.decodeIfPresent(String.self, forKey: .backgroundID) ?? d.backgroundID
         backgroundMotion = try c.decodeIfPresent(Bool.self, forKey: .backgroundMotion) ?? d.backgroundMotion
+        customBackground = try c.decodeIfPresent(CustomBackground.self, forKey: .customBackground)
         padding = try c.decodeIfPresent(Double.self, forKey: .padding) ?? d.padding
         cornerRadius = try c.decodeIfPresent(Double.self, forKey: .cornerRadius) ?? d.cornerRadius
         shadow = try c.decodeIfPresent(Double.self, forKey: .shadow) ?? d.shadow

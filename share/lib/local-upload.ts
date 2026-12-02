@@ -1,8 +1,30 @@
+import { env } from "./env";
 import { fail, json, requireBearer } from "./http";
 import { isVideoId } from "./ids";
-import { storage } from "./storage";
+import { posterKey, storage, videoKey } from "./storage";
 import { UploadTooLargeError, writeLocal } from "./storage/local";
 import { getVideo, type Video } from "./videos";
+
+type LocalTarget = { key: string; maxBytes: number; allowed: (contentType: string) => boolean };
+
+const MAX_POSTER_BYTES = 10 * 1024 * 1024;
+
+/** The video file itself. */
+export const videoTarget = (video: Video): LocalTarget => ({
+  key: videoKey(video.id, video.contentType),
+  maxBytes: env().maxUploadBytes,
+  allowed: (type) => type === video.contentType || type === "application/octet-stream",
+});
+
+/** The poster frame, only for videos created with `hasPoster`. */
+export const posterTarget = (video: Video): LocalTarget | null =>
+  video.hasPoster
+    ? {
+        key: posterKey(video.id),
+        maxBytes: MAX_POSTER_BYTES,
+        allowed: (type) => type === "image/jpeg" || type === "image/png" || type === "application/octet-stream",
+      }
+    : null;
 
 /**
  * PUT handler for the local storage driver. The body is streamed to disk chunk by
@@ -11,9 +33,11 @@ import { getVideo, type Video } from "./videos";
 export async function receiveLocalUpload(
   req: Request,
   id: string,
-  pick: (video: Video) => { key: string; maxBytes: number; allowed: (contentType: string) => boolean } | null,
+  pick: (video: Video) => LocalTarget | null,
+  /** Who may upload: the bearer token by default, the owner's cookie for the dashboard recorder. */
+  auth: (req: Request) => Promise<Response | null> | Response | null = requireBearer,
 ): Promise<Response> {
-  const denied = await requireBearer(req);
+  const denied = await auth(req);
   if (denied) return denied;
   if ((await storage()).kind !== "local") {
     return fail(409, "wrong_driver", "This server stores files in S3. Upload to the presigned URL instead.");
