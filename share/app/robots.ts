@@ -12,7 +12,7 @@ function origin(): string {
  */
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: ["/$", "/blog", "/vs/", "/llms.txt", "/landing/", "/v/", "/api/v/*/poster"], disallow: "/" }],
+    rules: [{ userAgent: "*", allow: ["/$", "/blog", "/vs/", "/llms.txt", "/sitemap.xml", "/landing/", "/v/", "/api/v/*/poster"], disallow: "/" }],
     sitemap: `${origin()}/sitemap.xml`,
   };
 }
