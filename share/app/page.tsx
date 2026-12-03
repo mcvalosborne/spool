@@ -212,6 +212,12 @@ export default async function Home() {
               Free for work too · Open source · macOS 15 or later · Apple
               silicon
             </p>
+            {TIP_URL && (
+              <p className="lp-fine lp-hero-tip">
+                No subscription. If it saves you one,{" "}
+                <a href="#tip">chip in what you like</a>.
+              </p>
+            )}
           </div>
           <div className="lp-stage">
             <div className="lp-glow" aria-hidden="true" />

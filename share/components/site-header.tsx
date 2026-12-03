@@ -2,10 +2,11 @@ import Link from "next/link";
 import { DownloadIcon, GitHubMark, SpoolMark, StarIcon } from "@/components/icons";
 import { publishedPosts } from "@/lib/blog";
 import { formatStars, getRepoInfo, starsToShow } from "@/lib/github";
+import { TIP_URL } from "@/lib/marketing";
 
 export function DownloadButton({ size = "lg" }: { size?: "lg" | "sm" }) {
   return (
-    <a className={`btn btn-primary lp-download lp-download-${size}`} href="/download">
+    <a className={`btn btn-primary lp-download lp-download-${size}`} href="/download/started">
       <DownloadIcon size={size === "lg" ? 18 : 15} />
       Download for Mac
     </a>
@@ -57,6 +58,7 @@ export async function SiteHeader({ home, account }: { home: boolean; account?: {
         <a href={at("edit")}>Editing</a>
         <a href={at("share")}>Sharing</a>
         {blog && <Link href="/blog">Blog</Link>}
+        {TIP_URL && <a href={at("tip")}>Chip in</a>}
       </nav>
       <div className="lp-nav-right">
         <GitHubButton />
