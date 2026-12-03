@@ -261,6 +261,7 @@ private struct FolderSidebar: View {
                 }
             }
             Spacer(minLength: 0)
+            UpdatePill()
             ChipInCard()
         }
         .padding(.horizontal, 8)

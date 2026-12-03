@@ -10,6 +10,7 @@ struct SettingsView: View {
     @State private var result: TestResult?
     @State private var showAdvanced = false
     @ObservedObject private var connect = ConnectModel.shared
+    @ObservedObject private var updater = Updater.shared
     @AppStorage(RecordButtonPanel.settingKey) private var showRecordButton = true
     @AppStorage(StartSound.settingKey) private var startSound = true
     @AppStorage("spoolDrawsPointer") private var drawsPointer = true
@@ -223,6 +224,30 @@ struct SettingsView: View {
                     Spacer()
                     Button("Chip in…") { ChipIn.open() }
                         .buttonStyle(SecondaryButtonStyle())
+                }
+            }
+
+            Divider().overlay(Theme.hairline)
+
+            VStack(alignment: .leading, spacing: 8) {
+                SectionHeader(title: "Version")
+                HStack(alignment: .center) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Spool \(Updater.versionText)")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(Theme.text)
+                            .textSelection(.enabled)
+                        Text(updater.isEnabled
+                             ? (updater.availableVersion.map { "Version \($0) is available." } ?? "Spool checks for updates every day.")
+                             : "Built from source, so updates are off. Pull and rebuild to update.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(updater.isEnabled && updater.availableVersion != nil ? Theme.accent : Theme.muted)
+                    }
+                    Spacer()
+                    if updater.isEnabled {
+                        Button(updater.availableVersion == nil ? "Check for Updates…" : "Update…") { updater.checkForUpdates() }
+                            .buttonStyle(SecondaryButtonStyle())
+                    }
                 }
             }
         }

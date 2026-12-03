@@ -18,6 +18,8 @@ enum DebugSnapshot {
             let app = AppModel.shared
             app.reload()
             ChipInCard.forceShow = true
+            // SPOOL_SNAPSHOT_UPDATE=0.5.9 shows the "Update available" pill and Settings line.
+            if let version = ProcessInfo.processInfo.environment["SPOOL_SNAPSHOT_UPDATE"] { Updater.shared.showForSnapshot(version) }
             // SPOOL_SNAPSHOT_LIBRARY=shared shows the library's Shared links instead of opening the editor.
             let libraryView = ProcessInfo.processInfo.environment["SPOOL_SNAPSHOT_LIBRARY"]
             if libraryView == "shared" {
@@ -26,7 +28,7 @@ enum DebugSnapshot {
             } else if libraryView == nil, let first = app.items.first {
                 app.openEditor?(first.url)
             }
-            let settings = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 520, height: 420),
+            let settings = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 520, height: 1240),
                                     styleMask: [.titled, .closable], backing: .buffered, defer: false)
             settings.title = "Settings"
             settings.contentView = NSHostingView(rootView: SettingsView().preferredColorScheme(.dark))

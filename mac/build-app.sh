@@ -22,7 +22,7 @@ for arg in "$@"; do
   esac
 done
 
-VERSION="0.5.4"
+VERSION="0.5.5"
 # Sparkle compares CFBundleVersion, so it must grow with every release: use the commit count.
 BUILD_NUMBER="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 APP="build/Spool.app"
@@ -185,9 +185,10 @@ if [ "$DMG" = 1 ]; then
   rm -rf "$STAGE" "$DMGFILE"
   mkdir -p "$STAGE"
   ditto "$APP" "$STAGE/Spool.app"
-  # Icon positions match the arrow drawn in dmg/background.html.
+  # Icon positions match the arrow drawn in dmg/background.html. The volume carries the version
+  # ("Spool 0.5.5") so an old disk image left mounted can't be mistaken for the new one.
   create-dmg \
-    --volname "Spool" \
+    --volname "Spool $VERSION" \
     --volicon "$APP/Contents/Resources/Spool.icns" \
     --background "dmg/background.tiff" \
     --window-pos 200 160 \

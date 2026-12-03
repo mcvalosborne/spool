@@ -79,6 +79,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         _ = MainActor.assumeIsolated { Updater.shared }
         if ProcessInfo.processInfo.environment["SPOOL_SNAPSHOT_DIR"] == nil {
             MainActor.assumeIsolated { AppModel.shared.updateRecordButton() }
+            // Let the library window appear first, then ask.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                MainActor.assumeIsolated { AppMover.offerIfNeeded() }
+            }
         }
     }
 
