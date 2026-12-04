@@ -18,8 +18,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",
-    "@aws-sdk/client-s3": "^3.1178.0",
-    "@aws-sdk/s3-request-presigner": "^3.1178.0",
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@aws-sdk/s3-request-presigner": "^3.1179.0",
     "@electric-sql/pglite": "^0.6.1",
     "marked": "^17.0.6",
     "next": "^16.4.6",
@@ -33,7 +33,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "eslint-config-next": "^16.4.6",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
